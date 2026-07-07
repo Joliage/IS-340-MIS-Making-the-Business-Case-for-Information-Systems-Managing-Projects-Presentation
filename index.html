@@ -1,0 +1,2501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IS 340 · Chapter 12 — Making the Business Case for Information Systems &amp; Managing Projects</title>
+<style>
+/* ============================================================
+   IS 340 · Chapter 12 — Live Demo Deck
+   Theme: Beau Blue #BCD4E6  ·  "Project Blueprint Dashboard"
+   Single file · vanilla JS + Canvas · fixed 1320x742 artboard
+   ============================================================ */
+:root{
+  --beau:#BCD4E6;
+  --beau-2:#A6C4DA;
+  --beau-3:#8FB4CF;
+  --beau-pale:#E8F1F7;
+  --beau-mist:#F3F8FB;
+  --paper:#F6FAFC;
+  --ink:#0F2A3A;
+  --ink-2:#33566B;
+  --ink-3:#6E8899;
+  --line:#CFE0EC;
+  --line-2:#AEC9DC;
+  --white:#FFFFFF;
+  --accent:#1D5C89;
+  --accent-2:#2C7FB8;
+  --accent-deep:#123F5F;
+  --good:#3C8C77;
+  --good-bg:#E3F1EC;
+  --warn:#CC9741;
+  --warn-bg:#F7EEDB;
+  --risk:#BF5D50;
+  --risk-bg:#F6E3DF;
+  --shadow:0 10px 34px rgba(15,42,58,.10);
+  --shadow-sm:0 3px 12px rgba(15,42,58,.08);
+  --sans:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,"Roboto Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--sans);
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 700px at 18% 0%, #dbe7f0 0%, rgba(219,231,240,0) 60%),
+    radial-gradient(1100px 800px at 100% 100%, #cfe0ec 0%, rgba(207,224,236,0) 55%),
+    linear-gradient(160deg,#cdddea 0%,#b9cfdf 100%);
+  overflow:hidden;
+}
+
+/* ---------- Stage + Artboard ---------- */
+#stage{position:fixed;inset:0;overflow:hidden}
+#artboard{
+  position:absolute;top:50%;left:50%;
+  width:1320px;height:742px;
+  transform:translate(-50%,-50%) scale(1);
+  transform-origin:center center;
+  background:var(--paper);
+  border-radius:8px;
+  box-shadow:var(--shadow), 0 0 0 1px rgba(255,255,255,.5) inset;
+  overflow:hidden;
+}
+/* faint blueprint grid on the paper */
+#artboard::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(31,92,137,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31,92,137,.045) 1px, transparent 1px);
+  background-size:44px 44px;
+  mask-image:linear-gradient(180deg, rgba(0,0,0,.8), rgba(0,0,0,.35));
+}
+
+/* ---------- Slide base ---------- */
+.slide{position:absolute;inset:0;display:none;flex-direction:column;
+  padding:40px 56px 46px;z-index:1}
+.slide.active{display:flex;animation:fade .42s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* eyebrow / slide header */
+.eb{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding-bottom:12px;border-bottom:2px solid var(--line);margin-bottom:22px}
+.eb .tag{font-family:var(--mono);font-size:12px;letter-spacing:.16em;
+  color:var(--accent);text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.eb .tag b{background:var(--accent);color:#fff;padding:4px 9px;border-radius:5px;
+  letter-spacing:.1em;font-weight:700}
+.eb .ref{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--ink-3);
+  text-transform:uppercase}
+
+/* footer */
+.ft{margin-top:auto;padding-top:14px;display:flex;align-items:center;
+  justify-content:space-between;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.13em;color:var(--ink-3);text-transform:uppercase}
+.ft .dot{width:7px;height:7px;background:var(--beau-3);transform:rotate(45deg);display:inline-block;margin-right:9px}
+
+/* headings */
+h1.slide-title{font-size:38px;line-height:1.08;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+h2.slide-title{font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.slide-title .hi{color:var(--accent)}
+.lede{font-size:16.5px;line-height:1.5;color:var(--ink-2);max-width:60ch}
+
+/* custom bullet lists (absolute markers) */
+.mlist{list-style:none}
+.mlist li{position:relative;padding-left:28px;margin-bottom:12px;
+  font-size:15.5px;line-height:1.46;color:var(--ink-2)}
+.mlist li::before{content:"";position:absolute;left:2px;top:.42em;width:9px;height:9px;
+  background:var(--accent);transform:rotate(45deg)}
+.mlist li b,.mlist li strong{color:var(--ink);font-weight:700}
+.mlist.tight li{margin-bottom:8px;font-size:14.5px}
+
+/* tiles / cards */
+.tile{background:var(--white);border:1px solid var(--line);border-radius:12px;
+  padding:20px 22px;box-shadow:var(--shadow-sm);position:relative}
+.tile .ttag{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;
+  color:var(--accent-2);text-transform:uppercase;margin-bottom:8px}
+.tile h3{font-size:17px;font-weight:700;color:var(--ink);margin-bottom:7px}
+.tile p{font-size:14px;line-height:1.45;color:var(--ink-2)}
+.tile.beau{background:var(--beau-pale);border-color:var(--line-2)}
+.tile.ink{background:var(--accent-deep);border-color:var(--accent-deep)}
+.tile.ink h3,.tile.ink p,.tile.ink .ttag{color:#eaf4fb}
+.tile.ink .ttag{color:var(--beau)}
+
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.g4{grid-template-columns:repeat(4,1fr)}
+.col{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:16px}
+.center{align-items:center}
+.fill{flex:1;min-height:0}
+
+/* pill / badge */
+.pill{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;
+  border-radius:20px;background:var(--beau-pale);color:var(--accent);border:1px solid var(--line-2)}
+.pill.good{background:var(--good-bg);color:var(--good);border-color:#bfe0d5}
+.pill.warn{background:var(--warn-bg);color:#a8781f;border-color:#e8d3a3}
+.pill.risk{background:var(--risk-bg);color:var(--risk);border-color:#e6c3bc}
+
+/* number chip */
+.numchip{font-family:var(--mono);font-weight:700;color:#fff;background:var(--accent);
+  width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:15px;flex:none}
+
+/* key-term */
+.kterm{font-weight:700;color:var(--accent);border-bottom:2px solid var(--beau-2)}
+
+/* ---------- Section divider slides ---------- */
+.divider{background:linear-gradient(150deg,var(--accent-deep) 0%,#0b3450 55%,#0a2c44 100%);
+  color:#eaf4fb;justify-content:center}
+.divider::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(188,212,230,.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(188,212,230,.10) 1px,transparent 1px);
+  background-size:52px 52px;
+  mask-image:radial-gradient(700px 500px at 78% 30%, rgba(0,0,0,.9), rgba(0,0,0,.15))}
+.divider .eb{border-color:rgba(188,212,230,.28)}
+.divider .eb .tag{color:var(--beau)}
+.divider .eb .tag b{background:var(--beau);color:var(--accent-deep)}
+.divider .eb .ref{color:rgba(234,244,251,.6)}
+.divider .ft{color:rgba(234,244,251,.55)}
+.divider .ft .dot{background:var(--beau)}
+.divider .big-num{font-family:var(--mono);font-size:150px;font-weight:700;line-height:.9;
+  color:rgba(188,212,230,.16);letter-spacing:-.02em}
+.divider h1.slide-title{font-size:52px;color:#fff;max-width:20ch}
+.divider .lede{color:rgba(234,244,251,.82);max-width:64ch;margin-top:16px;font-size:18px}
+.divider .zwrap{position:relative;z-index:2}
+
+/* ---------- Title slide ---------- */
+.title-slide{background:linear-gradient(150deg,#12405f 0%,#0b3450 60%,#0a2b43 100%);color:#eaf4fb;
+  padding:0}
+.title-slide .tcontent{position:relative;z-index:2;padding:64px 72px;display:flex;
+  flex-direction:column;height:100%}
+.title-slide::after{content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(188,212,230,.12) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(188,212,230,.12) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(800px 560px at 82% 20%, rgba(0,0,0,.95), rgba(0,0,0,.1))}
+.brandline{font-family:var(--mono);font-size:13px;letter-spacing:.28em;color:var(--beau);
+  text-transform:uppercase;display:flex;align-items:center;gap:14px}
+.brandline .sq{width:12px;height:12px;background:var(--beau);transform:rotate(45deg)}
+
+/* ---------- Interactive TOOL panel ---------- */
+.tool{background:var(--white);border:1px solid var(--line-2);border-radius:14px;
+  box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.tool-head{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:12px 18px;background:linear-gradient(180deg,var(--beau-pale),#fff);
+  border-bottom:1px solid var(--line)}
+.tool-head .tt{display:flex;align-items:center;gap:12px}
+.tool-head .tt h3{font-size:16px;font-weight:800;color:var(--ink)}
+.live-badge{font-family:var(--mono);font-size:10px;letter-spacing:.12em;font-weight:700;
+  color:#fff;background:var(--good);padding:4px 9px;border-radius:5px;text-transform:uppercase;
+  display:inline-flex;align-items:center;gap:6px}
+.live-badge .blip{width:6px;height:6px;border-radius:50%;background:#fff;animation:blip 1.6s infinite}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.35}}
+.tool-hint{font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--accent);
+  background:var(--beau-mist);padding:8px 18px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:9px}
+.tool-hint .ic{width:15px;height:15px;flex:none;color:var(--accent-2)}
+.tool-body{padding:18px;display:flex;gap:18px;flex:1;min-height:0}
+
+/* controls */
+.ctrl{margin-bottom:15px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl label{display:flex;align-items:center;justify-content:space-between;
+  font-size:13px;font-weight:600;color:var(--ink);margin-bottom:7px}
+.ctrl label .val{font-family:var(--mono);font-weight:700;color:var(--accent);
+  background:var(--beau-pale);padding:2px 9px;border-radius:6px;font-size:12.5px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;
+  background:linear-gradient(90deg,var(--accent) var(--fill,50%),var(--beau) var(--fill,50%));
+  outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;
+  background:#fff;border:3px solid var(--accent);cursor:pointer;box-shadow:0 2px 6px rgba(15,42,58,.25)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;
+  border:3px solid var(--accent);cursor:pointer}
+input[type=number],input[type=text],select{width:100%;padding:9px 11px;border:1.5px solid var(--line-2);
+  border-radius:8px;font-family:var(--mono);font-size:13.5px;color:var(--ink);background:#fff;outline:none}
+input[type=number]:focus,input[type=text]:focus,select:focus{border-color:var(--accent)}
+
+.btn{font-family:var(--sans);font-weight:700;font-size:13.5px;padding:10px 18px;border-radius:9px;
+  border:1.5px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;
+  transition:transform .08s ease,box-shadow .15s ease;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{box-shadow:0 4px 14px rgba(29,92,137,.35)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:#fff;color:var(--accent)}
+.btn.ghost:hover{background:var(--beau-pale)}
+.btn.sm{padding:7px 13px;font-size:12.5px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.chipbtn{font-family:var(--sans);font-weight:600;font-size:13px;padding:9px 15px;border-radius:9px;
+  border:1.5px solid var(--line-2);background:#fff;color:var(--ink-2);cursor:pointer;transition:.12s}
+.chipbtn:hover{border-color:var(--accent-2);color:var(--accent)}
+.chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* result readout */
+.readout{background:var(--accent-deep);border-radius:10px;padding:14px 16px;color:#eaf4fb}
+.readout .rlab{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--beau);margin-bottom:4px}
+.readout .rval{font-family:var(--mono);font-size:26px;font-weight:700;color:#fff;line-height:1}
+.metricrow{display:flex;gap:10px;flex-wrap:wrap}
+.metric{flex:1;min-width:90px;background:var(--beau-pale);border:1px solid var(--line);
+  border-radius:9px;padding:11px 13px;text-align:center}
+.metric .ml{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.metric .mv{font-family:var(--mono);font-size:21px;font-weight:700;color:var(--accent);margin-top:3px}
+.metric.good .mv{color:var(--good)} .metric.warn .mv{color:#a8781f} .metric.risk .mv{color:var(--risk)}
+
+canvas{display:block}
+
+/* small tables */
+.dt{width:100%;border-collapse:collapse;font-size:13px}
+.dt th{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-3);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line-2)}
+.dt td{padding:8px 10px;border-bottom:1px solid var(--line);color:var(--ink-2)}
+.dt td.num{font-family:var(--mono);text-align:right;color:var(--ink)}
+.dt tr:last-child td{border-bottom:none}
+.dt .win{background:var(--good-bg)}
+
+/* callout */
+.callout{background:var(--beau-pale);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;
+  padding:14px 18px;font-size:14.5px;line-height:1.5;color:var(--ink-2)}
+.callout b{color:var(--ink)}
+.callout.warn{background:var(--warn-bg);border-color:var(--warn)}
+.callout.good{background:var(--good-bg);border-color:var(--good)}
+
+/* case study source line */
+.src{font-family:var(--mono);font-size:10px;color:var(--ink-3);letter-spacing:.04em;line-height:1.5}
+
+/* flow chips (process) */
+.flow{display:flex;align-items:stretch;gap:0}
+.flow .step{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 14px;
+  position:relative;text-align:center}
+.flow .step .sn{font-family:var(--mono);font-size:11px;color:var(--accent-2);font-weight:700}
+.flow .step .st{font-size:13.5px;font-weight:700;color:var(--ink);margin-top:4px}
+.flow .arr{display:flex;align-items:center;color:var(--beau-3);font-size:22px;padding:0 8px}
+
+/* misc helpers */
+.mono{font-family:var(--mono)}
+.small{font-size:12.5px}
+.muted{color:var(--ink-3)}
+.hlbeau{background:linear-gradient(transparent 62%, var(--beau) 62%)}
+.spacer{height:14px}
+.divline{height:1px;background:var(--line);margin:14px 0}
+
+/* ---------- Nav / controls (fixed, unscaled) ---------- */
+#controls{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);
+  display:flex;align-items:center;gap:12px;z-index:50;
+  background:rgba(255,255,255,.86);backdrop-filter:blur(8px);
+  border:1px solid var(--line-2);border-radius:14px;padding:8px 12px;box-shadow:var(--shadow)}
+#controls button{border:none;background:transparent;cursor:pointer;color:var(--accent);
+  width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  transition:.12s}
+#controls button:hover{background:var(--beau-pale)}
+#controls button svg{width:20px;height:20px}
+#counter{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--ink);
+  min-width:66px;text-align:center;letter-spacing:.04em}
+#track{position:relative;width:220px;height:8px;background:var(--beau);border-radius:6px;overflow:hidden}
+#track .fill{position:absolute;left:0;top:0;height:100%;width:2%;border-radius:6px;
+  background:linear-gradient(90deg,var(--accent-2),var(--accent));transition:width .3s ease}
+#track .ticks{position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px);
+  background-size:20px 100%;pointer-events:none}
+#menuBtn{margin-left:2px}
+
+/* menu overlay */
+#menu{position:fixed;inset:0;z-index:60;background:rgba(9,32,49,.55);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;padding:40px}
+#menu.open{display:flex;animation:fade .25s ease both}
+#menu .panel{background:#fff;border-radius:16px;max-width:940px;width:100%;max-height:82vh;
+  overflow:auto;box-shadow:var(--shadow);padding:26px 30px}
+#menu .panel h4{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+#menu .close{cursor:pointer;color:var(--ink-3);font-size:22px;line-height:1}
+.menu-sec{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-3);margin:16px 0 8px;border-top:1px solid var(--line);padding-top:12px}
+.menu-sec:first-of-type{border-top:none;margin-top:0}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.menu-item{text-align:left;font-size:12.5px;padding:8px 11px;border-radius:8px;border:1px solid var(--line);
+  background:#fff;color:var(--ink-2);cursor:pointer;transition:.1s;display:flex;gap:9px;align-items:baseline}
+.menu-item:hover{border-color:var(--accent-2);background:var(--beau-mist)}
+.menu-item .n{font-family:var(--mono);font-size:10.5px;color:var(--accent-2);font-weight:700;flex:none}
+.menu-item.tool-mi{border-color:#bfe0d5;background:var(--good-bg)}
+.menu-item.tool-mi .n{color:var(--good)}
+
+/* hint toast */
+#kbhint{position:fixed;right:16px;bottom:18px;z-index:50;font-family:var(--mono);font-size:11px;
+  letter-spacing:.05em;color:var(--ink-2);background:rgba(255,255,255,.86);border:1px solid var(--line);
+  border-radius:10px;padding:7px 12px;box-shadow:var(--shadow-sm)}
+#kbhint b{color:var(--accent)}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important;transition:none !important}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="artboard">
+<!-- ===== 1 · TITLE ===== -->
+<section class="slide title-slide active" data-slide="title" data-section="Overview" data-title="Title">
+  <div class="tcontent">
+    <div class="brandline"><span class="sq"></span>IS 340 · Management Information Systems</div>
+    <div style="margin-top:auto">
+      <div style="font-family:var(--mono);font-size:15px;letter-spacing:.22em;color:var(--beau);margin-bottom:18px">CHAPTER TWELVE · LIVE DEMO</div>
+      <h1 style="font-size:56px;line-height:1.04;font-weight:800;color:#fff;max-width:22ch;letter-spacing:-.015em">Making the Business Case for Information Systems &amp; Managing Projects</h1>
+      <p style="font-size:18px;line-height:1.5;color:rgba(234,244,251,.82);max-width:66ch;margin-top:20px">How organizations decide <b style="color:#fff">which</b> systems to build, prove they are <b style="color:#fff">worth it</b>, choose <b style="color:#fff">how</b> to build them, and manage the <b style="color:#fff">projects</b> that deliver them.</p>
+    </div>
+    <div style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding-top:30px;border-top:1px solid rgba(188,212,230,.28)">
+      <div style="font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:rgba(234,244,251,.7)">Laudon &amp; Laudon · <i>Essentials of MIS</i>, 14th Edition</div>
+      <div style="display:flex;gap:10px">
+        <span class="pill" style="background:rgba(188,212,230,.14);color:var(--beau);border-color:rgba(188,212,230,.3)">11 live tools</span>
+        <span class="pill" style="background:rgba(188,212,230,.14);color:var(--beau);border-color:rgba(188,212,230,.3)">Full chapter + case</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 2 · LEARNING OBJECTIVES ===== -->
+<section class="slide" data-slide="objectives" data-section="Overview" data-title="Learning objectives">
+  <div class="eb"><div class="tag"><b>CH 12</b> LEARNING OBJECTIVES</div><div class="ref">After this chapter you can answer</div></div>
+  <h2 class="slide-title">Five questions this chapter answers</h2>
+  <div class="spacer"></div>
+  <div class="grid g2 fill" style="align-content:start">
+    <div class="tile"><div class="row center" style="gap:14px"><div class="numchip">1</div><div><div class="ttag">12-1</div><h3 style="margin:0">Build the business case</h3></div></div><p style="margin-top:10px">How should managers justify acquiring and developing a new information system?</p></div>
+    <div class="tile"><div class="row center" style="gap:14px"><div class="numchip">2</div><div><div class="ttag">12-2</div><h3 style="margin:0">Solve the problem</h3></div></div><p style="margin-top:10px">What are the core problem-solving steps for developing a new information system?</p></div>
+    <div class="tile"><div class="row center" style="gap:14px"><div class="numchip">3</div><div><div class="ttag">12-3</div><h3 style="margin:0">Pick a build method</h3></div></div><p style="margin-top:10px">What are the alternative methods for building information systems?</p></div>
+    <div class="tile"><div class="row center" style="gap:14px"><div class="numchip">4</div><div><div class="ttag">12-4</div><h3 style="margin:0">Manage the project</h3></div></div><p style="margin-top:10px">How should information systems projects be managed to succeed?</p></div>
+    <div class="tile ink" style="grid-column:1 / span 2"><div class="row center" style="gap:14px"><div class="numchip" style="background:var(--beau);color:var(--accent-deep)">5</div><div><div class="ttag">12-5</div><h3 style="margin:0">Grow your career</h3></div></div><p style="margin-top:8px">How will MIS help you land a role such as IT project management assistant?</p></div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12</span><span>02</span></div>
+</section>
+
+<!-- ===== 3 · ROADMAP ===== -->
+<section class="slide" data-slide="roadmap" data-section="Overview" data-title="Chapter roadmap">
+  <div class="eb"><div class="tag"><b>MAP</b> HOW TO USE THIS DECK</div><div class="ref">Slides + live software</div></div>
+  <h2 class="slide-title">A working control room for Chapter 12</h2>
+  <p class="lede" style="margin-top:10px">Read the ideas on the slides, then <b>run the software</b> built right into them. Every green <span class="pill good">⚙ Live tool</span> slide is a real, working app — drag sliders, tap buttons, and watch the concept come to life. No coding required.</p>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:16px">
+    <div class="tile beau" style="flex:1"><div class="ttag">Part A · 12-1</div><h3>Is it worth it?</h3><p>Business case, IS plan, portfolio &amp; scoring models, tangible vs intangible benefits, and capital budgeting (payback, ROI, NPV, IRR).</p></div>
+    <div class="tile beau" style="flex:1"><div class="ttag">Part B · 12-2 &amp; 12-3</div><h3>How do we build it?</h3><p>The four problem-solving steps, testing and conversion, plus every build method — SDLC, prototyping, packages, SaaS, outsourcing, and mobile.</p></div>
+    <div class="tile beau" style="flex:1"><div class="ttag">Part C · 12-4 &amp; 12-5</div><h3>How do we deliver it?</h3><p>Project management, risk, Gantt &amp; PERT charts, change management, careers, and the Maersk TradeLens case study.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout"><b>Tip for the audience:</b> use the <span class="mono">&larr; &rarr;</span> arrow keys to move between slides, or press <span class="mono">M</span> to open the slide menu and jump straight to any tool.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12</span><span>03</span></div>
+</section>
+
+<!-- ===== 4 · ANGOSTURA PROBLEM ===== -->
+<section class="slide" data-slide="ango1" data-section="Overview" data-title="Opening case: Angostura problem">
+  <div class="eb"><div class="tag"><b>CASE</b> ANGOSTURA · OPENING</div><div class="ref">Trinidad · rum &amp; bitters · ~$100M revenue</div></div>
+  <h2 class="slide-title">Angostura's paper-based sales process was breaking down</h2>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:20px">
+    <div style="flex:1.15">
+      <ul class="mlist">
+        <li>16 field sales reps <b>hand-wrote orders</b> on paper, then drove back to the office to hand them off.</li>
+        <li>A customer service rep <b>re-keyed every order by hand</b> into Angostura's SAP ERP system — slow and error-prone.</li>
+        <li>Misread handwriting meant <b>wrong goods shipped</b>, returns, extra paperwork, and higher costs.</li>
+        <li>Reps worked from <b>out-of-date product availability</b> and had to phone the warehouse to check stock.</li>
+        <li>Invoices and accounts receivable were tracked manually, adding still more <b>delays and errors</b>.</li>
+      </ul>
+    </div>
+    <div style="flex:.85" class="col">
+      <div class="tile ink"><div class="ttag">The decision · 2012</div><h3 style="margin-bottom:6px">"The sales process needs mobile technology."</h3><p>Management spent more than a year gathering detailed requirements and evaluating solutions from five mobile vendors.</p></div>
+      <div class="tile beau"><div class="ttag">Two hard requirements</div><ul class="mlist tight" style="margin-top:6px"><li>Auto-update product availability &amp; integrate with the back-end <b>SAP ERP</b>.</li><li>Work <b>offline</b>, then sync the order once a connection returns.</li></ul></div>
+    </div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · Opening case</span><span>04</span></div>
+</section>
+
+<!-- ===== 5 · ANGOSTURA SOLUTION + RESULTS ===== -->
+<section class="slide" data-slide="ango2" data-section="Overview" data-title="Opening case: Angostura results">
+  <div class="eb"><div class="tag"><b>CASE</b> ANGOSTURA · SOLUTION</div><div class="ref">iPad app · went live Jan 2014</div></div>
+  <h2 class="slide-title">A mobile sales app rebuilt the whole order process</h2>
+  <div class="spacer"></div>
+  <div class="row" style="gap:16px">
+    <div class="tile" style="flex:1"><div class="ttag">What they built</div><p>With IDS Scheer &amp; itCampus, Angostura built an <b>iPad app</b> using SAP NetWeaver Gateway: offline customer database, product catalog, customer-specific pricing, order entry &amp; preview, and Bluetooth printing — all synced to the ERP.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="grid g4 fill" style="align-content:start">
+    <div class="tile beau" style="text-align:center"><div class="mono" style="font-size:40px;font-weight:700;color:var(--good)">30s</div><p style="margin-top:4px">to create an order — <b>2× faster</b> ordering</p></div>
+    <div class="tile beau" style="text-align:center"><div class="mono" style="font-size:40px;font-weight:700;color:var(--good)">20%</div><p style="margin-top:4px">time saved per salesperson</p></div>
+    <div class="tile beau" style="text-align:center"><div class="mono" style="font-size:40px;font-weight:700;color:var(--good)">75%</div><p style="margin-top:4px">less data-entry time for service reps</p></div>
+    <div class="tile beau" style="text-align:center"><div class="mono" style="font-size:40px;font-weight:700;color:var(--good)">30%</div><p style="margin-top:4px">fewer returned orders</p></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout good"><b>Why it worked:</b> the fix was not just new technology — it changed corporate culture, business processes, and job functions together. Strong project management and attention to organizational change were essential to success.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · Opening case</span><span>05</span></div>
+</section>
+
+<!-- ===== 6 · ANGOSTURA FRAMEWORK ===== -->
+<section class="slide" data-slide="ango3" data-section="Overview" data-title="People · Org · Technology">
+  <div class="eb"><div class="tag"><b>FRAME</b> PEOPLE · ORGANIZATION · TECHNOLOGY</div><div class="ref">The MIS problem-solving lens</div></div>
+  <h2 class="slide-title">Every systems project is a three-part solution</h2>
+  <p class="lede" style="margin-top:8px">Information systems problems almost always come from a mix of <b>people</b>, <b>organization</b>, and <b>technology</b> factors — and so do the solutions. Angostura shows all three working together.</p>
+  <div class="spacer"></div>
+  <div class="grid g3 fill" style="align-content:start">
+    <div class="tile"><div class="ttag" style="color:var(--accent)">Technology</div><h3>The new tools</h3><ul class="mlist tight" style="margin-top:8px"><li>iPads for the sales reps</li><li>SAP ERP &amp; NetWeaver Gateway</li><li>Offline data + real-time sync</li></ul></div>
+    <div class="tile"><div class="ttag" style="color:var(--accent)">Organization</div><h3>The redesign</h3><ul class="mlist tight" style="margin-top:8px"><li>Redesigned sales-order process</li><li>Redesigned jobs</li><li>Changed corporate culture</li></ul></div>
+    <div class="tile"><div class="ttag" style="color:var(--accent)">People</div><h3>The management work</h3><ul class="mlist tight" style="margin-top:8px"><li>Selected the system solution</li><li>Monitored the project</li><li>Weighed benefits vs costs</li></ul></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout"><b>Business result:</b> transmit orders via mobile devices · update inventory &amp; orders online in real time · operate offline and online · save time · improve service · reduce costs.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · Opening case</span><span>06</span></div>
+</section>
+<!-- ===== 7 · DIVIDER 12-1 ===== -->
+<section class="slide divider" data-slide="div1" data-section="12-1 Business Case" data-title="▸ Section 12-1">
+  <div class="zwrap">
+    <div class="eb"><div class="tag"><b>12·1</b> SECTION ONE</div><div class="ref">Learning objective 1 of 5</div></div>
+    <div class="big-num">12-1</div>
+    <h1 class="slide-title" style="margin-top:-20px">How should managers build a business case for a new information system?</h1>
+    <p class="lede">There are always more ideas for systems than resources to build them. You must select the investment that promises the greatest business value — and prove it.</p>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12</span><span>07</span></div>
+</section>
+
+<!-- ===== 8 · WHAT IS A BUSINESS CASE ===== -->
+<section class="slide" data-slide="bcase" data-section="12-1 Business Case" data-title="What is a business case?">
+  <div class="eb"><div class="tag"><b>12·1</b> BUSINESS CASE</div><div class="ref">Key term</div></div>
+  <h2 class="slide-title">A <span class="hi">business case</span> is a proposal seeking approval to invest</h2>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:20px">
+    <div style="flex:1.1">
+      <div class="callout" style="font-size:15.5px"><b>Business case (definition):</b> a proposal to management that describes the problem an investment will solve, and analyzes all the <b>costs, benefits, and risks</b> — plus the justification for the chosen course of action.</div>
+      <div class="spacer"></div>
+      <p style="font-size:15px;line-height:1.55;color:var(--ink-2)">A good business case shows how the investment supports the firm's <b>strategic goals</b>, fits the overall <b>IT plan</b>, and provides the value needed to make an informed decision. It also identifies alternative solutions and how the choice may require changes to culture, processes, and jobs.</p>
+    </div>
+    <div style="flex:.9" class="col">
+      <div class="tile"><div class="ttag">A business case must…</div><ul class="mlist tight" style="margin-top:8px"><li>State the <b>problem</b> and the proposed solution</li><li>Analyze <b>costs, benefits &amp; risks</b></li><li>Show fit with <b>strategy &amp; the IT plan</b></li><li>Compare <b>alternative</b> solutions</li><li>Name required <b>organizational change</b></li></ul></div>
+      <div class="tile beau"><div class="ttag">Small vs large systems</div><p>A small system (like Angostura's) may touch only a few factors — "improve decisions," "customer relationships," "lower costs." Large projects weave in <b>all seven</b>.</p></div>
+    </div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-1</span><span>08</span></div>
+</section>
+
+<!-- ===== 9 · SEVEN FACTORS ===== -->
+<section class="slide" data-slide="factors-intro" data-section="12-1 Business Case" data-title="Seven business-case factors">
+  <div class="eb"><div class="tag"><b>12·1</b> FIGURE 12.1</div><div class="ref">Seven factors to consider</div></div>
+  <h2 class="slide-title">Seven reasons a system earns its investment</h2>
+  <div class="spacer"></div>
+  <div class="grid g4 fill" style="align-content:start;gap:14px">
+    <div class="tile"><div class="numchip" style="width:28px;height:28px;font-size:13px">1</div><h3 style="margin-top:9px;font-size:15px">Strategic</h3><p class="small">Lower cost, differentiation, wider scope, matching competitors.</p></div>
+    <div class="tile"><div class="numchip" style="width:28px;height:28px;font-size:13px">2</div><h3 style="margin-top:9px;font-size:15px">Better decisions</h3><p class="small">More timely, precise information for choices that matter.</p></div>
+    <div class="tile"><div class="numchip" style="width:28px;height:28px;font-size:13px">3</div><h3 style="margin-top:9px;font-size:15px">Customers &amp; suppliers</h3><p class="small">Stronger relationships across the value chain.</p></div>
+    <div class="tile"><div class="numchip" style="width:28px;height:28px;font-size:13px">4</div><h3 style="margin-top:9px;font-size:15px">Survival</h3><p class="small">Required by the market just to keep competing.</p></div>
+    <div class="tile"><div class="numchip" style="width:28px;height:28px;font-size:13px">5</div><h3 style="margin-top:9px;font-size:15px">New products &amp; services</h3><p class="small">Systems that make new offerings possible.</p></div>
+    <div class="tile"><div class="numchip" style="width:28px;height:28px;font-size:13px">6</div><h3 style="margin-top:9px;font-size:15px">Financial rationale</h3><p class="small">A genuine return on the firm's invested capital.</p></div>
+    <div class="tile"><div class="numchip" style="width:28px;height:28px;font-size:13px">7</div><h3 style="margin-top:9px;font-size:15px">Fits the IT plan</h3><p class="small">Aligns with the firm's long-term technology roadmap.</p></div>
+    <div class="tile ink"><div class="ttag">Next slide</div><h3 style="margin-top:6px;font-size:15px">Try it live ⚙</h3><p class="small">Toggle factors on/off and watch a business case get stronger.</p></div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-1</span><span>09</span></div>
+</section>
+
+<!-- ===== 10 · TOOL 1 · FACTOR EXPLORER ===== -->
+<section class="slide" data-slide="factors" data-section="12-1 Business Case" data-title="Business Case Builder" data-tool="1">
+  <div class="eb"><div class="tag"><b>TOOL 1</b> BUSINESS CASE BUILDER</div><div class="ref">Figure 12.1 · interactive</div></div>
+  <div id="factorsTool" class="fill" style="min-height:0"></div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-1 · Live tool</span><span>10</span></div>
+</section>
+
+<!-- ===== 11 · IS PLAN ===== -->
+<section class="slide" data-slide="isplan" data-section="12-1 Business Case" data-title="The IS plan">
+  <div class="eb"><div class="tag"><b>12·1</b> TABLE 12.1</div><div class="ref">Information systems plan</div></div>
+  <h2 class="slide-title">You can't justify one system without the whole plan</h2>
+  <p class="lede" style="margin-top:8px">An <b>information systems plan</b> is a road map that links technology to the business plan. The CIO develops it; the CEO (and often the board) approves it annually.</p>
+  <div class="spacer"></div>
+  <div class="grid g4 fill" style="align-content:start;gap:12px">
+    <div class="tile" style="padding:14px 16px"><div class="ttag">1 · Purpose</div><p class="small">Plan contents, current &amp; future org, key processes, strategy.</p></div>
+    <div class="tile" style="padding:14px 16px"><div class="ttag">2 · Rationale</div><p class="small">Current situation, changing environment, business goals.</p></div>
+    <div class="tile" style="padding:14px 16px"><div class="ttag">3 · Current systems</div><p class="small">Systems, infrastructure, gaps, future demands.</p></div>
+    <div class="tile" style="padding:14px 16px"><div class="ttag">4 · New developments</div><p class="small">New projects, business rationale, new capabilities needed.</p></div>
+    <div class="tile" style="padding:14px 16px"><div class="ttag">5 · Management strategy</div><p class="small">Acquisition, realignment, controls, training, HR.</p></div>
+    <div class="tile" style="padding:14px 16px"><div class="ttag">6 · Implementation</div><p class="small">Anticipated difficulties, progress reports, milestones.</p></div>
+    <div class="tile" style="padding:14px 16px"><div class="ttag">7 · Budget</div><p class="small">Resources, potential savings, financing, acquisition cycle.</p></div>
+    <div class="tile beau" style="padding:14px 16px"><div class="ttag">The point</div><p class="small">The plan is the <b>context</b> that lets you evaluate any single proposal's worth.</p></div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-1</span><span>11</span></div>
+</section>
+<!-- ===== 12 · PORTFOLIO ANALYSIS ===== -->
+<section class="slide" data-slide="portfolio-intro" data-section="12-1 Business Case" data-title="Portfolio analysis">
+  <div class="eb"><div class="tag"><b>12·1</b> FIGURE 12.2</div><div class="ref">Portfolio analysis</div></div>
+  <h2 class="slide-title">Balance every project by <span class="hi">risk</span> and <span class="hi">benefit</span></h2>
+  <p class="lede" style="margin-top:8px"><b>Portfolio analysis</b> inventories all of the firm's systems projects and assets and plots each one by its potential benefit and its risk — just like a financial portfolio.</p>
+  <div class="spacer"></div>
+  <div class="grid g4 fill" style="align-content:start">
+    <div class="tile good" style="background:var(--good-bg);border-color:#bfe0d5"><span class="pill good">Do first</span><h3 style="margin-top:10px">High benefit · Low risk</h3><p class="small">Identify and develop — early returns, low downside.</p></div>
+    <div class="tile" style="background:var(--warn-bg);border-color:#e8d3a3"><span class="pill warn">Examine</span><h3 style="margin-top:10px">High benefit · High risk</h3><p class="small">Cautiously examine before committing.</p></div>
+    <div class="tile" style="background:var(--beau-pale)"><span class="pill">Rebuild?</span><h3 style="margin-top:10px">Low benefit · Low risk</h3><p class="small">Routine — re-examine, maybe replace with something better.</p></div>
+    <div class="tile" style="background:var(--risk-bg);border-color:#e6c3bc"><span class="pill risk">Avoid</span><h3 style="margin-top:10px">Low benefit · High risk</h3><p class="small">Avoid altogether.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout"><b>There is no single ideal mix.</b> Firms in different industries have different needs — the goal is the optimal balance of risk and reward for <i>your</i> firm.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-1</span><span>12</span></div>
+</section>
+
+<!-- ===== 13 · TOOL 2 · PORTFOLIO MATRIX ===== -->
+<section class="slide" data-slide="portfolio" data-section="12-1 Business Case" data-title="Portfolio Matrix" data-tool="1">
+  <div class="eb"><div class="tag"><b>TOOL 2</b> PORTFOLIO MATRIX</div><div class="ref">Figure 12.2 · interactive</div></div>
+  <div id="portfolioTool" class="fill" style="min-height:0"></div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-1 · Live tool</span><span>13</span></div>
+</section>
+
+<!-- ===== 14 · SCORING MODEL ===== -->
+<section class="slide" data-slide="scoring-intro" data-section="12-1 Business Case" data-title="Scoring models">
+  <div class="eb"><div class="tag"><b>12·1</b> TABLE 12.2</div><div class="ref">Scoring model</div></div>
+  <h2 class="slide-title">A <span class="hi">scoring model</span> turns "which is best?" into a number</h2>
+  <p class="lede" style="margin-top:8px">Scoring models give each alternative a single score based on how well it meets weighted criteria. It's how Angostura could compare vendor solutions.</p>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:18px">
+    <div style="flex:1.05">
+      <div class="tile"><div class="ttag">How the math works</div>
+      <ol style="list-style:none;counter-reset:s;margin-top:6px">
+        <li style="position:relative;padding-left:34px;margin-bottom:12px;font-size:14.5px;color:var(--ink-2)"><span style="position:absolute;left:0;top:-2px" class="numchip" >×</span><b>Weight</b> each criterion by how much it matters.</li>
+        <li style="position:relative;padding-left:34px;margin-bottom:12px;font-size:14.5px;color:var(--ink-2)"><span style="position:absolute;left:0;top:-2px" class="numchip">%</span>Score the <b>% of requirements</b> each alternative meets.</li>
+        <li style="position:relative;padding-left:34px;font-size:14.5px;color:var(--ink-2)"><span style="position:absolute;left:0;top:-2px" class="numchip">Σ</span><b>Multiply and add</b> — highest total wins.</li>
+      </ol></div>
+    </div>
+    <div style="flex:1" class="col">
+      <div class="callout" style="font-size:14.5px"><b>In the textbook:</b> Angostura weighted order processing, ease of use, mobile access, and cost. <b>Alternative 2</b> scored highest at <span class="mono">3,249</span> vs <span class="mono">2,290</span>.</div>
+      <div class="tile beau"><div class="ttag">Watch out</div><p>Scoring models depend heavily on the <b>weights</b> you choose. Change the weights and the "winner" can change — try it on the next slide.</p></div>
+    </div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-1</span><span>14</span></div>
+</section>
+
+<!-- ===== 15 · TOOL 3 · SCORING MODEL ===== -->
+<section class="slide" data-slide="scoring" data-section="12-1 Business Case" data-title="Scoring Model Calculator" data-tool="1">
+  <div class="eb"><div class="tag"><b>TOOL 3</b> SCORING MODEL CALCULATOR</div><div class="ref">Table 12.2 · interactive</div></div>
+  <div id="scoringTool" class="fill" style="min-height:0"></div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-1 · Live tool</span><span>15</span></div>
+</section>
+<!-- ===== 16 · COSTS & BENEFITS ===== -->
+<section class="slide" data-slide="benefits-intro" data-section="12-1 Business Case" data-title="Tangible vs intangible">
+  <div class="eb"><div class="tag"><b>12·1</b> TABLE 12.3</div><div class="ref">Costs &amp; benefits of systems</div></div>
+  <h2 class="slide-title"><span class="hi">Tangible</span> benefits get a dollar value. <span class="hi">Intangible</span> ones don't — yet.</h2>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:16px">
+    <div class="tile" style="flex:1"><div class="ttag">Costs</div><ul class="mlist tight" style="margin-top:8px"><li>Hardware</li><li>Networking</li><li>Software</li><li>Services</li><li>Personnel</li></ul></div>
+    <div class="tile" style="flex:1;background:var(--good-bg);border-color:#bfe0d5"><div class="ttag" style="color:var(--good)">Tangible benefits</div><ul class="mlist tight" style="margin-top:8px"><li>Increased productivity</li><li>Lower operational costs</li><li>Reduced workforce</li><li>Lower vendor / clerical costs</li><li>Reduced facility costs</li></ul></div>
+    <div class="tile" style="flex:1;background:var(--beau-pale)"><div class="ttag">Intangible benefits</div><ul class="mlist tight" style="margin-top:8px"><li>Improved customer experience</li><li>More timely information</li><li>Better decision making</li><li>Increased org. learning</li><li>Better corporate image</li></ul></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout"><b>Rule of thumb:</b> transaction &amp; clerical systems that displace labor and save space produce more measurable, <b>tangible</b> benefits. MIS, decision-support, and collaboration systems lean <b>intangible</b>.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-1</span><span>16</span></div>
+</section>
+
+<!-- ===== 17 · TOOL 4 · BENEFITS SORTER ===== -->
+<section class="slide" data-slide="benefits" data-section="12-1 Business Case" data-title="Benefits Sorter" data-tool="1">
+  <div class="eb"><div class="tag"><b>TOOL 4</b> BENEFITS SORTER</div><div class="ref">Table 12.3 · sorting game</div></div>
+  <div id="benefitsTool" class="fill" style="min-height:0"></div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-1 · Live tool</span><span>17</span></div>
+</section>
+
+<!-- ===== 18 · TCO + CAPITAL BUDGETING ===== -->
+<section class="slide" data-slide="tco" data-section="12-1 Business Case" data-title="TCO & capital budgeting">
+  <div class="eb"><div class="tag"><b>12·1</b> TCO &amp; CAPITAL BUDGETING</div><div class="ref">Is it a good investment?</div></div>
+  <h2 class="slide-title">Even a great system must earn a return on capital</h2>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:18px">
+    <div style="flex:1" class="col">
+      <div class="tile"><div class="ttag">Total cost of ownership (TCO)</div><p>Captures costs <b>beyond</b> the purchase price — installation, support, upgrades, training. But TCO alone ignores benefits and "soft" strategic factors.</p></div>
+      <div class="tile beau"><div class="ttag">Capital budgeting</div><p>Measures the value of long-term investments using <b>cash flows in and out</b> of the firm. The investment is an immediate cash <b>outflow</b>; later years bring <b>inflows</b> from new sales or reduced costs.</p></div>
+    </div>
+    <div style="flex:1">
+      <div class="tile ink" style="height:100%"><div class="ttag">Four capital-budgeting models</div>
+        <div class="spacer"></div>
+        <div class="metricrow" style="flex-direction:column">
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><span class="numchip" style="background:var(--beau);color:var(--accent-deep)">P</span><div><b style="color:#fff">Payback method</b><div style="color:var(--beau);font-size:13px">Years to recover the investment</div></div></div>
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><span class="numchip" style="background:var(--beau);color:var(--accent-deep)">R</span><div><b style="color:#fff">Accounting ROI</b><div style="color:var(--beau);font-size:13px">Return on investment, as a %</div></div></div>
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><span class="numchip" style="background:var(--beau);color:var(--accent-deep)">N</span><div><b style="color:#fff">Net present value</b><div style="color:var(--beau);font-size:13px">Today's value of future cash flows</div></div></div>
+          <div style="display:flex;gap:12px;align-items:center"><span class="numchip" style="background:var(--beau);color:var(--accent-deep)">I</span><div><b style="color:#fff">Internal rate of return</b><div style="color:var(--beau);font-size:13px">The break-even discount rate</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-1</span><span>18</span></div>
+</section>
+
+<!-- ===== 19 · CAPITAL BUDGETING METHODS ===== -->
+<section class="slide" data-slide="capbudget" data-section="12-1 Business Case" data-title="Capital budgeting example">
+  <div class="eb"><div class="tag"><b>12·1</b> FIGURE 12.3</div><div class="ref">Mobile ordering system · 2019–2024</div></div>
+  <h2 class="slide-title">The textbook's mobile-ordering numbers</h2>
+  <p class="lede" style="margin-top:8px">A simplified capital-budgeting worksheet for an online ordering system like Angostura's. The next slide lets you change every number and re-run it.</p>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:16px">
+    <div style="flex:1.15">
+      <table class="dt"><thead><tr><th>Line</th><th>Year 0 (2019)</th><th>Years 1–5 (each)</th></tr></thead><tbody>
+        <tr><td>Hardware · 50 iPads @ $500</td><td class="num">$25,000</td><td class="num">—</td></tr>
+        <tr><td>Cloud IaaS + networking</td><td class="num">$5,500</td><td class="num">$3,500</td></tr>
+        <tr><td>Software (app + ERP integration)</td><td class="num">$60,000</td><td class="num">—</td></tr>
+        <tr><td>People (staff + consultants)</td><td class="num">$55,000</td><td class="num">$2,000</td></tr>
+        <tr><td>Training + maintenance</td><td class="num">$7,000</td><td class="num">$6,000</td></tr>
+        <tr><td><b>Benefits</b> (labor + fewer returns)</td><td class="num">—</td><td class="num">$122,000</td></tr>
+      </tbody></table>
+    </div>
+    <div style="flex:.85" class="col">
+      <div class="metric" style="text-align:left"><div class="ml">Net present value</div><div class="mv">$268,407</div></div>
+      <div class="metric good" style="text-align:left"><div class="ml">Internal rate of return</div><div class="mv">17.0%</div></div>
+      <div class="metric" style="text-align:left"><div class="ml">Accounting ROI (yr 1)</div><div class="mv">4.1%</div></div>
+      <div class="callout" style="font-size:13px"><b>Read it:</b> a positive NPV and a 17% IRR say this is a worthwhile investment.</div>
+    </div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-1</span><span>19</span></div>
+</section>
+
+<!-- ===== 20 · TOOL 5 · CAPITAL BUDGETING ===== -->
+<section class="slide" data-slide="capital" data-section="12-1 Business Case" data-title="Capital Budgeting Calculator" data-tool="1">
+  <div class="eb"><div class="tag"><b>TOOL 5</b> CAPITAL BUDGETING CALCULATOR</div><div class="ref">Figure 12.3 · interactive</div></div>
+  <div id="capitalTool" class="fill" style="min-height:0"></div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-1 · Live tool</span><span>20</span></div>
+</section>
+
+<!-- ===== 21 · LIMITATIONS ===== -->
+<section class="slide" data-slide="limits" data-section="12-1 Business Case" data-title="Limits of financial models">
+  <div class="eb"><div class="tag"><b>12·1</b> LIMITATIONS</div><div class="ref">What the numbers miss</div></div>
+  <h2 class="slide-title">Financial models overlook the human side</h2>
+  <p class="lede" style="margin-top:8px">A purely financial and technical view misses the <b>social and organizational</b> costs and benefits that decide whether a system truly pays off.</p>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:16px">
+    <div class="tile" style="flex:1;background:var(--risk-bg);border-color:#e6c3bc"><div class="ttag" style="color:var(--risk)">Costs often ignored</div><ul class="mlist tight" style="margin-top:8px"><li>Cost to <b>train</b> end users</li><li>Productivity dip from <b>learning curves</b></li><li>Manager time overseeing change</li><li>Disruption from reorganization</li></ul></div>
+    <div class="tile" style="flex:1;background:var(--good-bg);border-color:#bfe0d5"><div class="ttag" style="color:var(--good)">Benefits often ignored</div><ul class="mlist tight" style="margin-top:8px"><li>More <b>timely decisions</b></li><li>Enhanced employee <b>learning</b> &amp; expertise</li><li>Greater organizational flexibility</li><li>Improved morale &amp; goodwill</li></ul></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout warn"><b>Takeaway:</b> a business case is strongest when the spreadsheet is paired with an honest look at organizational change — the theme of Section 12-4.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-1</span><span>21</span></div>
+</section>
+<!-- ===== 22 · DIVIDER 12-2 ===== -->
+<section class="slide divider" data-slide="div2" data-section="12-2 Problem-Solving Steps" data-title="▸ Section 12-2">
+  <div class="zwrap">
+    <div class="eb"><div class="tag"><b>12·2</b> SECTION TWO</div><div class="ref">Learning objective 2 of 5</div></div>
+    <div class="big-num">12-2</div>
+    <h1 class="slide-title" style="margin-top:-20px">What are the core problem-solving steps for developing a new system?</h1>
+    <p class="lede">A new system is a <b>solution to a problem</b>. The same four-step process from Chapter 1 gives you the facts to build a strong business case and deliver the right solution.</p>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12</span><span>22</span></div>
+</section>
+
+<!-- ===== 23 · FOUR STEPS ===== -->
+<section class="slide" data-slide="foursteps" data-section="12-2 Problem-Solving Steps" data-title="Four problem-solving steps">
+  <div class="eb"><div class="tag"><b>12·2</b> FIGURE 12.4</div><div class="ref">Developing an IS solution</div></div>
+  <h2 class="slide-title">Four steps — the first three are <span class="hi">systems analysis</span></h2>
+  <div class="spacer"></div>
+  <div class="flow">
+    <div class="step" style="border-color:var(--accent-2);background:var(--beau-pale)"><div class="sn">STEP 1</div><div class="st">Define &amp; understand the problem</div></div>
+    <div class="arr">&rarr;</div>
+    <div class="step" style="border-color:var(--accent-2);background:var(--beau-pale)"><div class="sn">STEP 2</div><div class="st">Develop alternative solutions</div></div>
+    <div class="arr">&rarr;</div>
+    <div class="step" style="border-color:var(--accent-2);background:var(--beau-pale)"><div class="sn">STEP 3</div><div class="st">Choose the best solution</div></div>
+    <div class="arr">&rarr;</div>
+    <div class="step" style="border-color:var(--good);background:var(--good-bg)"><div class="sn">STEP 4</div><div class="st">Implement the solution</div></div>
+  </div>
+  <div style="text-align:center;margin:10px 0 4px"><span class="pill" style="border-color:var(--accent-2)">Steps 1–3 = Systems Analysis</span> &nbsp; <span class="pill good">Step 4 = Systems Design + build</span></div>
+  <div class="spacer"></div>
+  <div class="grid g4 fill" style="align-content:start;gap:12px">
+    <div class="tile"><div class="ttag">Inside step 1</div><ul class="mlist tight" style="margin-top:6px"><li>Define the problem</li><li>Identify causes</li><li>Solution objectives</li><li>Information requirements</li></ul></div>
+    <div class="tile"><div class="ttag">Inside step 2</div><ul class="mlist tight" style="margin-top:6px"><li>Identify alternatives</li><li>Some need no new system</li><li>Some need a new system</li></ul></div>
+    <div class="tile"><div class="ttag">Inside step 3</div><ul class="mlist tight" style="margin-top:6px"><li>Feasibility study</li><li>Evaluate alternatives</li><li>Systems proposal report</li></ul></div>
+    <div class="tile"><div class="ttag">Inside step 4</div><ul class="mlist tight" style="margin-top:6px"><li>Design specs</li><li>Build &amp; test</li><li>Train, convert, maintain</li></ul></div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-2</span><span>23</span></div>
+</section>
+
+<!-- ===== 24 · DEFINE PROBLEM ===== -->
+<section class="slide" data-slide="defineproblem" data-section="12-2 Problem-Solving Steps" data-title="Define the problem">
+  <div class="eb"><div class="tag"><b>12·2</b> STEP 1 · DEFINE</div><div class="ref">Information requirements</div></div>
+  <h2 class="slide-title">Define the problem before you build the fix</h2>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:18px">
+    <div style="flex:1" class="col">
+      <div class="tile"><div class="ttag">Ask the right questions</div><p>What caused the problem? Why wasn't it solved before? Is it a <b>people</b>, <b>organization</b>, <b>technology</b> problem — or a combination? Analysts gather facts from documents, procedures, and interviews with users, managers, and customers.</p></div>
+      <div class="tile beau"><div class="ttag">Information requirements</div><p>A statement of <b>who needs what information, where, when, and how</b>. Build on the wrong requirements and the system must be scrapped or heavily reworked.</p></div>
+    </div>
+    <div style="flex:1">
+      <div class="tile ink" style="height:100%"><div class="ttag">Angostura in these terms</div>
+        <div class="spacer"></div>
+        <p style="color:#eaf4fb;margin-bottom:12px"><b style="color:var(--beau)">Problem:</b> ordering was manual, slow, and error-prone.</p>
+        <p style="color:#eaf4fb;margin-bottom:12px"><b style="color:var(--beau)">Objective:</b> cut time, effort &amp; errors and allow orders from anywhere.</p>
+        <p style="color:#eaf4fb"><b style="color:var(--beau)">Requirements:</b> take orders instantly · track by product &amp; account · track order status · talk to the ERP system.</p>
+      </div>
+    </div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-2</span><span>24</span></div>
+</section>
+
+<!-- ===== 25 · ALTERNATIVES ===== -->
+<section class="slide" data-slide="alternatives" data-section="12-2 Problem-Solving Steps" data-title="Alternative solutions">
+  <div class="eb"><div class="tag"><b>12·2</b> STEP 2 · ALTERNATIVES</div><div class="ref">Not every fix is a new system</div></div>
+  <h2 class="slide-title">Some solutions don't need software at all</h2>
+  <div class="spacer"></div>
+  <div class="grid g3 fill" style="align-content:start">
+    <div class="tile"><div class="ttag">Non-system fixes</div><h3>Change the way you work</h3><ul class="mlist tight" style="margin-top:8px"><li>Adjust management</li><li>Add training</li><li>Refine existing procedures</li></ul></div>
+    <div class="tile"><div class="ttag">Modify existing systems</div><h3>Enhance what you have</h3><p style="margin-top:8px">Extend or improve current systems to meet the new requirements without starting over.</p></div>
+    <div class="tile"><div class="ttag">Build / buy new</div><h3>An entirely new system</h3><p style="margin-top:8px">When requirements can't be met any other way, design a new information system.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout"><b>Systems analysis lays out the paths.</b> The most likely routes depend on the nature of the problem — the analyst's job is to surface them before evaluating.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-2</span><span>25</span></div>
+</section>
+
+<!-- ===== 26 · FEASIBILITY ===== -->
+<section class="slide" data-slide="feasibility" data-section="12-2 Problem-Solving Steps" data-title="Feasibility & choosing">
+  <div class="eb"><div class="tag"><b>12·2</b> STEP 3 · CHOOSE</div><div class="ref">Feasibility study</div></div>
+  <h2 class="slide-title">Is it feasible? Three tests decide</h2>
+  <p class="lede" style="margin-top:8px">A <b>feasibility study</b> checks whether each alternative is achievable before you commit. The <b>systems proposal report</b> then lays out costs, benefits, and trade-offs so management can choose.</p>
+  <div class="spacer"></div>
+  <div class="grid g3 fill" style="align-content:start">
+    <div class="tile beau"><div class="numchip">$</div><h3 style="margin-top:10px">Financial</h3><p class="small">Is it a good investment for the firm?</p></div>
+    <div class="tile beau"><div class="numchip">⚙</div><h3 style="margin-top:10px">Technical</h3><p class="small">Is the technology available and within our staff's ability?</p></div>
+    <div class="tile beau"><div class="numchip">◍</div><h3 style="margin-top:10px">Organizational</h3><p class="small">Can the organization absorb the change the system brings?</p></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout good"><b>Output of Step 3:</b> a written systems proposal report → management selects the best solution for the company.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-2</span><span>26</span></div>
+</section>
+
+<!-- ===== 27 · SYSTEMS DESIGN ===== -->
+<section class="slide" data-slide="design" data-section="12-2 Problem-Solving Steps" data-title="Systems design specs">
+  <div class="eb"><div class="tag"><b>12·2</b> STEP 4 · DESIGN</div><div class="ref">Table 12.4 · design specifications</div></div>
+  <h2 class="slide-title"><span class="hi">Systems design</span> is the blueprint for the solution</h2>
+  <p class="lede" style="margin-top:8px">Design specs must address every technical, organizational, and people component. Here's the online-ordering blueprint from Table 12.4.</p>
+  <div class="spacer"></div>
+  <div class="grid g3 fill" style="align-content:start;gap:12px">
+    <div class="tile" style="padding:14px 16px"><div class="ttag">Output</div><p class="small">Online &amp; hard-copy reports, online queries, order transactions.</p></div>
+    <div class="tile" style="padding:14px 16px"><div class="ttag">Input</div><p class="small">Order entry forms, order-status request screens.</p></div>
+    <div class="tile" style="padding:14px 16px"><div class="ttag">Database</div><p class="small">Order file, customer file, product file.</p></div>
+    <div class="tile" style="padding:14px 16px"><div class="ttag">Processing</div><p class="small">Total orders, transmit to distribution, track by customer &amp; rep, schedule deliveries.</p></div>
+    <div class="tile" style="padding:14px 16px"><div class="ttag">Security &amp; controls</div><p class="small">Passwords; only authorized reps &amp; company-owned devices can access.</p></div>
+    <div class="tile" style="padding:14px 16px"><div class="ttag">Conversion + training</div><p class="small">Load customer data, test the system, user guides &amp; online tutorials.</p></div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-2</span><span>27</span></div>
+</section>
+<!-- ===== 28 · COMPLETING IMPLEMENTATION ===== -->
+<section class="slide" data-slide="implement" data-section="12-2 Problem-Solving Steps" data-title="Completing implementation">
+  <div class="eb"><div class="tag"><b>12·2</b> STEP 4 · BUILD</div><div class="ref">From blueprint to production</div></div>
+  <h2 class="slide-title">Six activities turn a design into a running system</h2>
+  <div class="spacer"></div>
+  <div class="grid g3 fill" style="align-content:start;gap:14px">
+    <div class="tile"><div class="row center" style="gap:11px"><span class="numchip">1</span><h3 style="margin:0;font-size:15px">Hardware</h3></div><p class="small" style="margin-top:8px">Buy, lease, or rent cloud processing for the application.</p></div>
+    <div class="tile"><div class="row center" style="gap:11px"><span class="numchip">2</span><h3 style="margin:0;font-size:15px">Software</h3></div><p class="small" style="margin-top:8px">Custom-code in-house or buy from a package / SaaS / outsourcer.</p></div>
+    <div class="tile"><div class="row center" style="gap:11px"><span class="numchip">3</span><h3 style="margin:0;font-size:15px">Testing</h3></div><p class="small" style="margin-top:8px">Unit, system, then acceptance testing before go-live.</p></div>
+    <div class="tile"><div class="row center" style="gap:11px"><span class="numchip">4</span><h3 style="margin:0;font-size:15px">Training &amp; docs</h3></div><p class="small" style="margin-top:8px">Manuals &amp; tutorials for both technical staff and end users.</p></div>
+    <div class="tile"><div class="row center" style="gap:11px"><span class="numchip">5</span><h3 style="margin:0;font-size:15px">Conversion</h3></div><p class="small" style="margin-top:8px">Switch from the old system to the new one (four strategies).</p></div>
+    <div class="tile"><div class="row center" style="gap:11px"><span class="numchip">6</span><h3 style="margin:0;font-size:15px">Production &amp; maintenance</h3></div><p class="small" style="margin-top:8px">Review results, then fix errors &amp; improve over time.</p></div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-2</span><span>28</span></div>
+</section>
+
+<!-- ===== 29 · TESTING ===== -->
+<section class="slide" data-slide="testing" data-section="12-2 Problem-Solving Steps" data-title="Testing stages">
+  <div class="eb"><div class="tag"><b>12·2</b> TESTING</div><div class="ref">Figure 12.5 · test plan</div></div>
+  <h2 class="slide-title">Three stages of testing certify a system</h2>
+  <div class="spacer"></div>
+  <div class="flow">
+    <div class="step"><div class="sn">STAGE 1</div><div class="st">Unit testing</div><p class="small" style="margin-top:6px;color:var(--ink-3)">Each program tested separately</p></div>
+    <div class="arr">&rarr;</div>
+    <div class="step"><div class="sn">STAGE 2</div><div class="st">System testing</div><p class="small" style="margin-top:6px;color:var(--ink-3)">Do the modules work together?</p></div>
+    <div class="arr">&rarr;</div>
+    <div class="step" style="border-color:var(--good);background:var(--good-bg)"><div class="sn">STAGE 3</div><div class="st">Acceptance testing</div><p class="small" style="margin-top:6px;color:var(--ink-3)">Final certification: ready for production</p></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="row" style="gap:18px">
+    <div class="tile" style="flex:1.2"><div class="ttag">The test plan (Figure 12.5)</div><p>Prepared by the team <b>with users</b>. It lists the conditions to test, the requirements for each, and the expected results. Example: an authorized user signing in — enter username &amp; password, submit, and the system either grants access or shows "Wrong User Name or Password."</p></div>
+    <div class="tile beau" style="flex:.8"><div class="ttag">Why it matters</div><p>Tests are evaluated by <b>users</b> and reviewed by <b>management</b>. Only when all parties are satisfied is the system formally accepted for installation.</p></div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-2</span><span>29</span></div>
+</section>
+
+<!-- ===== 30 · CONVERSION STRATEGIES ===== -->
+<section class="slide" data-slide="conversion-intro" data-section="12-2 Problem-Solving Steps" data-title="Conversion strategies">
+  <div class="eb"><div class="tag"><b>12·2</b> CONVERSION</div><div class="ref">Four strategies</div></div>
+  <h2 class="slide-title">Four ways to switch from old to new</h2>
+  <div class="spacer"></div>
+  <div class="grid g4 fill" style="align-content:start">
+    <div class="tile" style="background:var(--good-bg);border-color:#bfe0d5"><span class="pill good">Safest</span><h3 style="margin-top:10px">Parallel</h3><p class="small">Run old <b>and</b> new together until the new one is trusted. Old system is the backup.</p></div>
+    <div class="tile" style="background:var(--risk-bg);border-color:#e6c3bc"><span class="pill risk">Riskiest</span><h3 style="margin-top:10px">Direct cutover</h3><p class="small">Replace the old system entirely on an appointed day. No fallback if problems hit.</p></div>
+    <div class="tile" style="background:var(--beau-pale)"><span class="pill">Limited</span><h3 style="margin-top:10px">Pilot study</h3><p class="small">Roll out to one department first; once smooth, expand everywhere.</p></div>
+    <div class="tile" style="background:var(--beau-pale)"><span class="pill">Staged</span><h3 style="margin-top:10px">Phased approach</h3><p class="small">Introduce in stages — e.g., hourly payroll first, then salaried.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout"><b>Next slide:</b> run all four strategies on an animated timeline and see how risk and system overlap differ.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-2</span><span>30</span></div>
+</section>
+
+<!-- ===== 31 · TOOL 6 · CONVERSION SIMULATOR ===== -->
+<section class="slide" data-slide="conversion" data-section="12-2 Problem-Solving Steps" data-title="Conversion Simulator" data-tool="1">
+  <div class="eb"><div class="tag"><b>TOOL 6</b> CONVERSION SIMULATOR</div><div class="ref">Four strategies · animated</div></div>
+  <div id="conversionTool" class="fill" style="min-height:0"></div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-2 · Live tool</span><span>31</span></div>
+</section>
+
+<!-- ===== 32 · MANAGING CHANGE ===== -->
+<section class="slide" data-slide="managechange" data-section="12-2 Problem-Solving Steps" data-title="Managing the change">
+  <div class="eb"><div class="tag"><b>12·2</b> MANAGING CHANGE</div><div class="ref">More than hardware &amp; software</div></div>
+  <h2 class="slide-title">A well-designed system can still fail without change management</h2>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:18px">
+    <div style="flex:1.1">
+      <p style="font-size:16px;line-height:1.55;color:var(--ink-2)">Developing a system is not just installing technology. It brings <b>new information, new business processes</b>, and sometimes new reporting relationships and decision-making power. A great solution won't work unless it is introduced to the organization very carefully.</p>
+      <div class="spacer"></div>
+      <div class="callout good" style="font-size:15px">This is so critical to success or failure that Section 12-4 is devoted entirely to <b>managing organizational change</b>.</div>
+    </div>
+    <div style="flex:.9">
+      <div class="tile ink" style="height:100%"><div class="ttag">New system → new…</div>
+        <ul class="mlist tight" style="margin-top:10px">
+          <li style="color:#eaf4fb">Information &amp; reports</li>
+          <li style="color:#eaf4fb">Business processes</li>
+          <li style="color:#eaf4fb">Reporting relationships</li>
+          <li style="color:#eaf4fb">Decision-making power</li>
+          <li style="color:#eaf4fb">Jobs &amp; daily routines</li>
+        </ul>
+        <div class="divline" style="background:rgba(188,212,230,.25)"></div>
+        <p style="color:var(--beau);font-size:13px;font-family:var(--mono)">Handled well → adoption.<br>Handled poorly → resistance &amp; failure.</p>
+      </div>
+    </div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-2</span><span>32</span></div>
+</section>
+<!-- ===== 33 · DIVIDER 12-3 ===== -->
+<section class="slide divider" data-slide="div3" data-section="12-3 Building Methods" data-title="▸ Section 12-3">
+  <div class="zwrap">
+    <div class="eb"><div class="tag"><b>12·3</b> SECTION THREE</div><div class="ref">Learning objective 3 of 5</div></div>
+    <div class="big-num">12-3</div>
+    <h1 class="slide-title" style="margin-top:-20px">What are the alternative methods for building information systems?</h1>
+    <p class="lede">Same problem-solving model, different roads: the traditional life cycle, prototyping, end-user development, packages &amp; SaaS, outsourcing, and mobile.</p>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12</span><span>33</span></div>
+</section>
+
+<!-- ===== 34 · SDLC ===== -->
+<section class="slide" data-slide="sdlc" data-section="12-3 Building Methods" data-title="Traditional SDLC">
+  <div class="eb"><div class="tag"><b>12·3</b> FIGURE 12.6</div><div class="ref">Systems development life cycle</div></div>
+  <h2 class="slide-title">The <span class="hi">SDLC</span> — the oldest, most formal method</h2>
+  <div class="spacer"></div>
+  <div class="flow" style="margin-bottom:14px">
+    <div class="step"><div class="st">Systems analysis</div></div><div class="arr">&rarr;</div>
+    <div class="step"><div class="st">System design</div></div><div class="arr">&rarr;</div>
+    <div class="step"><div class="st">Programming</div></div><div class="arr">&rarr;</div>
+    <div class="step"><div class="st">Testing</div></div><div class="arr">&rarr;</div>
+    <div class="step"><div class="st">Conversion</div></div><div class="arr">&rarr;</div>
+    <div class="step"><div class="st">Production &amp; maintenance</div></div>
+  </div>
+  <div class="row fill" style="gap:16px">
+    <div class="tile" style="flex:1;background:var(--good-bg);border-color:#bfe0d5"><div class="ttag" style="color:var(--good)">Strengths</div><ul class="mlist tight" style="margin-top:8px"><li>Rigorous, formal requirements</li><li>Tight control of the process</li><li>Good for large, complex systems</li></ul></div>
+    <div class="tile" style="flex:1;background:var(--risk-bg);border-color:#e6c3bc"><div class="ttag" style="color:var(--risk)">Weaknesses</div><ul class="mlist tight" style="margin-top:8px"><li>Time-consuming &amp; expensive</li><li>Waterfall: freezes specs too early</li><li>Poor fit for small, individual apps</li></ul></div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-3</span><span>34</span></div>
+</section>
+
+<!-- ===== 35 · PROTOTYPING ===== -->
+<section class="slide" data-slide="prototyping" data-section="12-3 Building Methods" data-title="Prototyping">
+  <div class="eb"><div class="tag"><b>12·3</b> FIGURE 12.7</div><div class="ref">Prototyping process</div></div>
+  <h2 class="slide-title"><span class="hi">Prototyping</span> — build fast, refine with users</h2>
+  <p class="lede" style="margin-top:8px">Build an experimental working model cheaply, let users react, and refine it repeatedly until they're satisfied. Great for designing the user interface.</p>
+  <div class="spacer"></div>
+  <div class="flow">
+    <div class="step"><div class="sn">STEP 1</div><div class="st">Identify basic requirements</div></div><div class="arr">&rarr;</div>
+    <div class="step"><div class="sn">STEP 2</div><div class="st">Build a working prototype</div></div><div class="arr">&rarr;</div>
+    <div class="step"><div class="sn">STEP 3</div><div class="st">Use the prototype</div></div>
+    <div class="arr" style="transform:rotate(90deg);font-size:16px">&rarr;</div>
+    <div class="step" style="background:var(--beau-pale)"><div class="sn">STEP 4</div><div class="st">Revise &amp; enhance ↺</div></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="row" style="gap:16px">
+    <div class="tile" style="flex:1;background:var(--good-bg);border-color:#bfe0d5"><div class="ttag" style="color:var(--good)">Upside</div><p class="small">Intense user involvement → systems that truly fit requirements. Steps 3–4 repeat until users are happy.</p></div>
+    <div class="tile" style="flex:1;background:var(--risk-bg);border-color:#e6c3bc"><div class="ttag" style="color:var(--risk)">Downside</div><p class="small">May skip thorough testing &amp; documentation; a rough prototype may be pushed into production and struggle with scale.</p></div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-3</span><span>35</span></div>
+</section>
+
+<!-- ===== 36 · TOOL 7 · METHODS EXPLORER ===== -->
+<section class="slide" data-slide="methods" data-section="12-3 Building Methods" data-title="Build Methods Explorer" data-tool="1">
+  <div class="eb"><div class="tag"><b>TOOL 7</b> BUILD METHODS EXPLORER</div><div class="ref">Compare five methods · interactive</div></div>
+  <div id="methodsTool" class="fill" style="min-height:0"></div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-3 · Live tool</span><span>36</span></div>
+</section>
+
+<!-- ===== 37 · END-USER DEVELOPMENT ===== -->
+<section class="slide" data-slide="enduser" data-section="12-3 Building Methods" data-title="End-user development">
+  <div class="eb"><div class="tag"><b>12·3</b> END-USER DEVELOPMENT</div><div class="ref">Users build their own</div></div>
+  <h2 class="slide-title">When end users build the system themselves</h2>
+  <p class="lede" style="margin-top:8px"><b>End-user development</b> lets users create simple systems with little help from IT — using tools like Excel, Access, query &amp; reporting software, and website builders.</p>
+  <div class="spacer"></div>
+  <div class="grid g3 fill" style="align-content:start">
+    <div class="tile" style="background:var(--good-bg);border-color:#bfe0d5"><div class="ttag" style="color:var(--good)">Benefits</div><ul class="mlist tight" style="margin-top:8px"><li>Faster than conventional tools</li><li>Better requirements gathering</li><li>Higher user involvement &amp; satisfaction</li></ul></div>
+    <div class="tile" style="background:var(--risk-bg);border-color:#e6c3bc"><div class="ttag" style="color:var(--risk)">Risks</div><ul class="mlist tight" style="margin-top:8px"><li>No formal method, testing, or docs</li><li>Can't handle high transaction volumes</li><li>Weak on complex procedural logic</li></ul></div>
+    <div class="tile beau"><div class="ttag">Manage it</div><ul class="mlist tight" style="margin-top:8px"><li>Require cost justification</li><li>Set hardware/software standards</li><li>Enforce quality standards</li></ul></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout"><b>Example:</b> CEMEX used InformationBuilders' WebFOCUS to create a self-service reporting portal for financial and operational data.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-3</span><span>37</span></div>
+</section>
+
+<!-- ===== 38 · PACKAGES / SAAS / RFP ===== -->
+<section class="slide" data-slide="packages" data-section="12-3 Building Methods" data-title="Packages, SaaS & RFP">
+  <div class="eb"><div class="tag"><b>12·3</b> PACKAGES · SAAS · RFP</div><div class="ref">Buy instead of build</div></div>
+  <h2 class="slide-title">Most software today is bought, not written in-house</h2>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:16px">
+    <div class="col" style="flex:1">
+      <div class="tile"><div class="ttag">Application packages &amp; cloud SaaS</div><p>Prewritten, pretested software (Oracle ERP, Microsoft Office / Office 365). Saves time and money; the vendor handles maintenance &amp; upgrades.</p></div>
+      <div class="tile beau"><div class="ttag">Customization</div><p>Modify a package to fit unique needs <b>without destroying its integrity</b>. But too much customization gets expensive and can wipe out the package's advantages.</p></div>
+    </div>
+    <div class="col" style="flex:1">
+      <div class="tile ink"><div class="ttag">Request for Proposal (RFP)</div><p style="color:#eaf4fb">A detailed list of questions sent to vendors to see how well each meets the requirements for the proposed system — the basis for choosing software or a service.</p></div>
+      <div class="callout warn" style="font-size:14px"><b>If it can't be customized</b> to fit, the organization must adapt by changing its own procedures instead.</div>
+    </div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-3</span><span>38</span></div>
+</section>
+<!-- ===== 39 · OUTSOURCING ===== -->
+<section class="slide" data-slide="outsourcing-intro" data-section="12-3 Building Methods" data-title="Outsourcing">
+  <div class="eb"><div class="tag"><b>12·3</b> FIGURE 12.8</div><div class="ref">Outsourcing · domestic &amp; offshore</div></div>
+  <h2 class="slide-title">Hand the work to an external vendor</h2>
+  <div class="spacer"></div>
+  <div class="row" style="gap:16px">
+    <div class="tile" style="flex:1"><div class="ttag">Domestic outsourcing</div><p class="small">Driven by <b>skills &amp; resources</b> the client lacks. Cheaper to rent expertise for 12 months than hire &amp; release 30–50 specialists.</p></div>
+    <div class="tile" style="flex:1"><div class="ttag">Offshore outsourcing</div><p class="small">Driven by <b>cost</b>: a skilled programmer abroad may earn $10–20k vs $80k+ in the US/EU. Also offers world-class skills.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout warn"><b>Beware hidden costs.</b> Vendor selection, transition, layoffs, lost productivity, cultural issues, and contract management add <b>15% (best case) to 57% (worst case)</b> on top of the contract. The next tool shows exactly how.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-3</span><span>39</span></div>
+</section>
+
+<!-- ===== 40 · TOOL 8 · OUTSOURCING CALCULATOR ===== -->
+<section class="slide" data-slide="outsourcing" data-section="12-3 Building Methods" data-title="Outsourcing Cost Calculator" data-tool="1">
+  <div class="eb"><div class="tag"><b>TOOL 8</b> OFFSHORE OUTSOURCING CALCULATOR</div><div class="ref">Figure 12.8 · interactive</div></div>
+  <div id="outsourcingTool" class="fill" style="min-height:0"></div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-3 · Live tool</span><span>40</span></div>
+</section>
+
+<!-- ===== 41 · MOBILE APP DEV ===== -->
+<section class="slide" data-slide="mobiledev" data-section="12-3 Building Methods" data-title="Mobile app development">
+  <div class="eb"><div class="tag"><b>12·3</b> MOBILE DEVELOPMENT</div><div class="ref">Designing for a multiscreen world</div></div>
+  <h2 class="slide-title">Three ways to reach a mobile user</h2>
+  <div class="spacer"></div>
+  <div class="grid g3 fill" style="align-content:start">
+    <div class="tile"><div class="ttag">Option A</div><h3>Mobile website</h3><p class="small">A scaled-down version of a normal site for small screens. Accessed via the browser.</p></div>
+    <div class="tile"><div class="ttag">Option B</div><h3>Mobile web app</h3><p class="small">Runs on a server, accessed through the browser — no install, works across most devices.</p></div>
+    <div class="tile"><div class="ttag">Option C</div><h3>Native app</h3><p class="small">Installed on the device; fast, reliable, uses the camera &amp; touch, works offline — but costly to build per platform (iOS, Android).</p></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout"><b>Design priority:</b> mobile is fundamentally different from a PC. Conserve resources — bandwidth, screen space, memory, data entry, and gestures. Don't try to do too much; optimize for the task.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-3</span><span>41</span></div>
+</section>
+
+<!-- ===== 42 · RESPONSIVE / RAD / JAD / AGILE ===== -->
+<section class="slide" data-slide="agile" data-section="12-3 Building Methods" data-title="Responsive · RAD · Agile">
+  <div class="eb"><div class="tag"><b>12·3</b> RAPID DEVELOPMENT</div><div class="ref">Responsive · RAD · JAD · Agile</div></div>
+  <h2 class="slide-title">Faster, more flexible ways to build for the web</h2>
+  <div class="spacer"></div>
+  <div class="grid g2 fill" style="align-content:start">
+    <div class="tile beau"><div class="ttag">Responsive web design + HTML5</div><p>One site that <b>re-layouts automatically</b> for any screen using flexible grids, images &amp; media queries — no separate build per device. HTML5 supports cross-platform apps.</p></div>
+    <div class="tile beau"><div class="ttag">Rapid application development (RAD)</div><p>Workable systems in a <b>short time</b> — visual tools, iterative prototyping, code generation, and close user/IT teamwork. Parts built simultaneously.</p></div>
+    <div class="tile beau"><div class="ttag">Joint application design (JAD)</div><p>End users and IT specialists in one <b>interactive session</b> to nail requirements and initial design fast.</p></div>
+    <div class="tile beau"><div class="ttag">Agile development</div><p>Rapid, frequent delivery of working software. A big project becomes small subprojects with <b>iteration and continuous feedback</b> — UPS used it for package tracking.</p></div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-3</span><span>42</span></div>
+</section>
+
+<!-- ===== 43 · MOBILE INTERACTIVE SESSION ===== -->
+<section class="slide" data-slide="mobilecase" data-section="12-3 Building Methods" data-title="Interactive: mobile apps">
+  <div class="eb"><div class="tag"><b>CASE</b> SYSTEMS DEVELOPMENT IS DIFFERENT FOR MOBILE</div><div class="ref">Interactive Session · Technology</div></div>
+  <h2 class="slide-title">You can't just port a website to a phone</h2>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:16px">
+    <div class="tile" style="flex:1"><div class="ttag">Great-West Financial</div><p>The 2nd-largest US retirement firm (~$461B assets) deployed the <b>Dolphin Mobile Approvals</b> app so staff in the field could approve SAP invoices anywhere. They matched the desktop look, folded approval codes into line-item detail, and added pop-up notifications — after building a secure mobile infrastructure and issuing BYOD-compliant devices.</p></div>
+    <div class="tile" style="flex:1"><div class="ttag">UPS Mobile</div><p>UPS once maintained separate iOS (Objective-C) and Android (Java) apps — double the work, and features shipped at different times. Moving to <b>Visual Studio Tools for Xamarin</b> let developers share one C++ code base. Rewriting 130,000+ lines paid off: UPS now ships a new feature across all devices in <b>days, not months</b>.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout"><b>Lesson:</b> mobile is a different systems-development process — understand how, why, and where customers actually use their devices.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-3</span><span>43</span></div>
+</section>
+
+<!-- ===== 44 · COMPONENTS / WEB SERVICES / PAAS ===== -->
+<section class="slide" data-slide="components" data-section="12-3 Building Methods" data-title="Components · web services · PaaS">
+  <div class="eb"><div class="tag"><b>12·3</b> REUSE &amp; THE CLOUD</div><div class="ref">Faster software creation</div></div>
+  <h2 class="slide-title">Assemble software from reusable pieces</h2>
+  <div class="spacer"></div>
+  <div class="grid g3 fill" style="align-content:start">
+    <div class="tile"><div class="ttag">Component-based development</div><p class="small">Combine prebuilt components — shopping carts, search, catalogs, user authentication — into large business applications. Common for e-commerce.</p></div>
+    <div class="tile"><div class="ttag">Web services</div><p class="small">Loosely coupled, reusable components built on <b>XML</b> and open standards, letting applications talk to each other with no custom programming.</p></div>
+    <div class="tile"><div class="ttag">Platform as a Service (PaaS)</div><p class="small">Online dev environments (Oracle, IBM, Force.com, Azure) that automate setup, linking, and deployment to the cloud — write &amp; test apps quickly.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout good"><b>Bottom line for 12-3:</b> the method should match the project — big &amp; formal → SDLC; fast &amp; evolving → prototyping / RAD / Agile; limited resources → packages, SaaS, or outsourcing.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-3</span><span>44</span></div>
+</section>
+<!-- ===== 45 · DIVIDER 12-4 ===== -->
+<section class="slide divider" data-slide="div4" data-section="12-4 Managing Projects" data-title="▸ Section 12-4">
+  <div class="zwrap">
+    <div class="eb"><div class="tag"><b>12·4</b> SECTION FOUR</div><div class="ref">Learning objective 4 of 5</div></div>
+    <div class="big-num">12-4</div>
+    <h1 class="slide-title" style="margin-top:-20px">How should information systems projects be managed?</h1>
+    <p class="lede">Large software projects run <b>66% over budget</b> and <b>33% over schedule</b> on average. Over half of firms had an IT project fail in the last year. Management is why systems succeed or fail.</p>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12</span><span>45</span></div>
+</section>
+
+<!-- ===== 46 · WHY PROJECTS FAIL ===== -->
+<section class="slide" data-slide="whyfail" data-section="12-4 Managing Projects" data-title="Why projects fail">
+  <div class="eb"><div class="tag"><b>12·4</b> PROJECT RISK</div><div class="ref">What raises the odds of failure</div></div>
+  <h2 class="slide-title">Three things drive project risk</h2>
+  <div class="spacer"></div>
+  <div class="grid g3 fill" style="align-content:start">
+    <div class="tile"><div class="numchip">◆</div><h3 style="margin-top:10px">Project size</h3><p class="small">Dollars spent, team size, and how many parts of the org are affected. Very large projects fail <b>50–75% more often</b>.</p></div>
+    <div class="tile"><div class="numchip">◆</div><h3 style="margin-top:10px">Project structure</h3><p class="small">Risk rises when information requirements are <b>unclear</b> or keep shifting.</p></div>
+    <div class="tile"><div class="numchip">◆</div><h3 style="margin-top:10px">Technical expertise</h3><p class="small">Risk rises when the team must <b>master new technology</b> it hasn't used before.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout"><b>A project</b> is a planned series of related activities for a specific business objective. <b>Project management</b> applies knowledge, skills, tools &amp; techniques to hit targets within budget and time.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-4</span><span>46</span></div>
+</section>
+
+<!-- ===== 47 · FIVE VARIABLES ===== -->
+<section class="slide" data-slide="fivevars" data-section="12-4 Managing Projects" data-title="Five PM variables">
+  <div class="eb"><div class="tag"><b>12·4</b> PROJECT MANAGEMENT</div><div class="ref">Five variables to control</div></div>
+  <h2 class="slide-title">Every IS project juggles five variables</h2>
+  <div class="spacer"></div>
+  <div class="grid g4 fill" style="align-content:start;gap:13px">
+    <div class="tile"><div class="ttag">1 · Scope</div><p class="small">What work <b>is and isn't</b> included. Guard against scope creep.</p></div>
+    <div class="tile"><div class="ttag">2 · Time</div><p class="small">How long to complete — broken into tasks with a schedule.</p></div>
+    <div class="tile"><div class="ttag">3 · Cost</div><p class="small">Time × resource cost, plus hardware, software &amp; workspace.</p></div>
+    <div class="tile"><div class="ttag">4 · Quality</div><p class="small">How well results meet objectives — accuracy, timeliness, ease of use.</p></div>
+    <div class="tile ink" style="grid-column:1 / span 2"><div class="ttag">5 · Risk</div><p style="color:#eaf4fb">Potential problems that threaten the project — raising time &amp; cost, lowering quality, or stopping it altogether.</p></div>
+    <div class="tile beau" style="grid-column:3 / span 2"><div class="ttag">The trade-off</div><p>These five pull against each other. Cut time or cost and quality or scope usually suffers. Good project management keeps them in balance.</p></div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-4</span><span>47</span></div>
+</section>
+
+<!-- ===== 48 · IMPLEMENTATION / CHANGE ===== -->
+<section class="slide" data-slide="changemgmt" data-section="12-4 Managing Projects" data-title="Implementation & change">
+  <div class="eb"><div class="tag"><b>12·4</b> IMPLEMENTATION</div><div class="ref">Change management</div></div>
+  <h2 class="slide-title">Adoption depends on users and management</h2>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:18px">
+    <div style="flex:1" class="col">
+      <div class="tile" style="background:var(--good-bg);border-color:#bfe0d5"><div class="ttag" style="color:var(--good)">User involvement</div><p>Heavily involved users mold the system to their needs, control the outcome, and react positively — because they were part of the change.</p></div>
+      <div class="tile" style="background:var(--good-bg);border-color:#bfe0d5"><div class="ttag" style="color:var(--good)">Management support</div><p>Backing brings priority, funding, and enforcement of the new procedures. Per PMI, an <b>actively engaged executive sponsor</b> is the #1 driver of project success.</p></div>
+    </div>
+    <div style="flex:1">
+      <div class="tile ink" style="height:100%"><div class="ttag">Implementation (definition)</div><p style="color:#eaf4fb">All the organizational activities working toward the <b>adoption and management</b> of an innovation — like a new information system.</p><div class="divline" style="background:rgba(188,212,230,.25)"></div><p style="color:var(--beau);font-family:var(--mono);font-size:13px">Success = high user involvement + strong management support.</p></div>
+    </div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-4</span><span>48</span></div>
+</section>
+
+<!-- ===== 49 · USER-DESIGNER GAP ===== -->
+<section class="slide" data-slide="gap" data-section="12-4 Managing Projects" data-title="User–designer gap">
+  <div class="eb"><div class="tag"><b>12·4</b> TABLE 12.5</div><div class="ref">User–designer communications gap</div></div>
+  <h2 class="slide-title">Users and designers speak different languages</h2>
+  <p class="lede" style="margin-top:8px">The <b>user–designer communications gap</b> comes from different backgrounds and priorities — a classic source of implementation trouble.</p>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:16px">
+    <div class="tile" style="flex:1;background:var(--beau-pale)"><div class="ttag">User concerns</div><ul class="mlist tight" style="margin-top:8px"><li>Will it deliver the information I need?</li><li>Can we access data on our phones &amp; tablets?</li><li>What new procedures do we need?</li><li>How will it change our daily routines?</li></ul></div>
+    <div class="tile" style="flex:1"><div class="ttag">Designer concerns</div><ul class="mlist tight" style="margin-top:8px"><li>What demands will this put on our servers?</li><li>What programming will it require?</li><li>Where &amp; how do we store the data?</li><li>What technology secures the data?</li></ul></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout warn"><b>The fix:</b> designers often optimize hardware &amp; software efficiency at the expense of ease of use; users want business problems solved. Bridging this gap is core to successful implementation.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-4</span><span>49</span></div>
+</section>
+
+<!-- ===== 50 · CONTROLLING RISK / FORMAL TOOLS ===== -->
+<section class="slide" data-slide="controlrisk" data-section="12-4 Managing Projects" data-title="Controlling risk">
+  <div class="eb"><div class="tag"><b>12·4</b> CONTROLLING RISK</div><div class="ref">Formal planning &amp; control tools</div></div>
+  <h2 class="slide-title">Strategies to keep projects on track</h2>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:16px">
+    <div class="col" style="flex:1">
+      <div class="tile"><div class="ttag">For complex technology</div><p class="small">Recruit project leaders with strong <b>technical &amp; administrative</b> experience; outsource or use consultants when in-house skills are missing.</p></div>
+      <div class="tile beau"><div class="ttag">For large projects</div><p class="small">Use <b>formal planning &amp; control tools</b> to document and monitor plans — the two classics are Gantt and PERT charts.</p></div>
+    </div>
+    <div class="row" style="flex:1;gap:14px">
+      <div class="tile" style="flex:1;background:var(--accent-deep);border-color:var(--accent-deep)"><div class="ttag" style="color:var(--beau)">Gantt chart</div><p style="color:#eaf4fb;font-size:13.5px">Lists activities with start/end dates as horizontal bars — shows <b>timing, duration &amp; people</b>. But it hides task dependencies.</p></div>
+      <div class="tile" style="flex:1;background:var(--accent-deep);border-color:var(--accent-deep)"><div class="ttag" style="color:var(--beau)">PERT chart</div><p style="color:#eaf4fb;font-size:13.5px">A network of numbered nodes showing which tasks must finish <b>before</b> others start — reveals order &amp; dependencies.</p></div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout">The next two tools let you <b>build a Gantt chart</b> and <b>trace the critical path</b> through a PERT network yourself.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-4</span><span>50</span></div>
+</section>
+<!-- ===== 51 · GANTT INTRO ===== -->
+<section class="slide" data-slide="gantt-intro" data-section="12-4 Managing Projects" data-title="Gantt charts">
+  <div class="eb"><div class="tag"><b>12·4</b> FIGURE 12.9</div><div class="ref">Gantt chart</div></div>
+  <h2 class="slide-title">A <span class="hi">Gantt chart</span> shows <i>when</i> and <i>how long</i></h2>
+  <p class="lede" style="margin-top:8px">Each task is a horizontal bar; its length is proportional to the time required. A resource summary shows the person-days per month and per person — how a manager keeps a project staffed.</p>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:16px">
+    <div class="tile" style="flex:1;background:var(--good-bg);border-color:#bfe0d5"><div class="ttag" style="color:var(--good)">Great for</div><ul class="mlist tight" style="margin-top:8px"><li>Seeing timing &amp; duration at a glance</li><li>Tracking human-resource needs</li><li>Communicating a schedule</li></ul></div>
+    <div class="tile" style="flex:1;background:var(--risk-bg);border-color:#e6c3bc"><div class="ttag" style="color:var(--risk)">Can't show</div><ul class="mlist tight" style="margin-top:8px"><li>Task <b>dependencies</b></li><li>How a delay ripples forward</li><li>The order tasks must follow</li></ul></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout"><b>Next slide:</b> add your own tasks and watch a Gantt chart draw itself — no spreadsheet needed.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-4</span><span>51</span></div>
+</section>
+
+<!-- ===== 52 · TOOL 9 · GANTT BUILDER ===== -->
+<section class="slide" data-slide="gantt" data-section="12-4 Managing Projects" data-title="Gantt Chart Builder" data-tool="1">
+  <div class="eb"><div class="tag"><b>TOOL 9</b> GANTT CHART BUILDER</div><div class="ref">Figure 12.9 · interactive</div></div>
+  <div id="ganttTool" class="fill" style="min-height:0"></div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-4 · Live tool</span><span>52</span></div>
+</section>
+
+<!-- ===== 53 · PERT INTRO ===== -->
+<section class="slide" data-slide="pert-intro" data-section="12-4 Managing Projects" data-title="PERT charts">
+  <div class="eb"><div class="tag"><b>12·4</b> FIGURE 12.10</div><div class="ref">PERT chart · critical path</div></div>
+  <h2 class="slide-title">A <span class="hi">PERT chart</span> shows what depends on what</h2>
+  <p class="lede" style="margin-top:8px"><b>P</b>rogram <b>E</b>valuation and <b>R</b>eview <b>T</b>echnique — built by the US Navy for the Polaris missile program. Numbered nodes are tasks; arrows show which must finish before the next can start.</p>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:16px">
+    <div class="tile" style="flex:1.1"><div class="ttag">Reading a PERT network</div><p>Each node shows the task, its duration, and start/finish dates. Tasks with no arrow between them can run <b>in parallel</b>. The longest chain of dependent tasks is the <b>critical path</b> — delay any task on it and the whole project slips.</p></div>
+    <div class="tile beau" style="flex:.9"><div class="ttag">Why it complements Gantt</div><p>Gantt answers <i>"when?"</i>; PERT answers <i>"in what order, and what can't slip?"</i> Together they give managers the full picture.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout"><b>Next slide:</b> adjust task durations and watch the <b>critical path light up</b> across the network.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-4</span><span>53</span></div>
+</section>
+
+<!-- ===== 54 · TOOL 10 · PERT ===== -->
+<section class="slide" data-slide="pert" data-section="12-4 Managing Projects" data-title="PERT / Critical Path" data-tool="1">
+  <div class="eb"><div class="tag"><b>TOOL 10</b> PERT · CRITICAL PATH FINDER</div><div class="ref">Figure 12.10 · interactive</div></div>
+  <div id="pertTool" class="fill" style="min-height:0"></div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-4 · Live tool</span><span>54</span></div>
+</section>
+
+<!-- ===== 55 · PM SOFTWARE / RESISTANCE / ARUP ===== -->
+<section class="slide" data-slide="arup" data-section="12-4 Managing Projects" data-title="PM software & Arup">
+  <div class="eb"><div class="tag"><b>12·4</b> TOOLS &amp; RESISTANCE</div><div class="ref">Interactive Session · Arup</div></div>
+  <h2 class="slide-title">Software, ergonomics, and overcoming resistance</h2>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:16px">
+    <div class="col" style="flex:1">
+      <div class="tile"><div class="ttag">Project management software</div><p class="small"><b>Microsoft Project</b> is the most widely used; many tools are now cloud-based and supplemented by social business tools.</p></div>
+      <div class="tile beau"><div class="ttag">Overcome user resistance</div><p class="small">Promote participation, make training easy, and give cooperating users better incentives &amp; leadership roles. Mind <b>ergonomics</b> — bad data-entry screens get systems rejected.</p></div>
+    </div>
+    <div style="flex:1.1">
+      <div class="tile ink" style="height:100%"><div class="ttag">Arup moves PM to the cloud</div><p style="color:#eaf4fb">The global engineering firm replaced scattered Excel &amp; Word reports with <b>Microsoft Project Online</b>. Its Portfolio Management Office had spent <b>40 hours/month</b> compiling reports by hand — now it gets live, red/amber/green status across ~180 IT projects, saving days of setup per project.</p><div class="divline" style="background:rgba(188,212,230,.25)"></div><p style="color:var(--beau);font-family:var(--mono);font-size:12.5px">Cloud PM → live visibility · less duplication · better decisions.</p></div>
+    </div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-4</span><span>55</span></div>
+</section>
+<!-- ===== 56 · DIVIDER 12-5 ===== -->
+<section class="slide divider" data-slide="div5" data-section="12-5 Career & Case" data-title="▸ Section 12-5">
+  <div class="zwrap">
+    <div class="eb"><div class="tag"><b>12·5</b> SECTION FIVE</div><div class="ref">Learning objective 5 of 5</div></div>
+    <div class="big-num">12-5</div>
+    <h1 class="slide-title" style="margin-top:-20px">How will MIS help my career?</h1>
+    <p class="lede">This chapter maps directly onto a real entry-level role: <b>IT project management assistant</b>.</p>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12</span><span>56</span></div>
+</section>
+
+<!-- ===== 57 · CAREER ===== -->
+<section class="slide" data-slide="career" data-section="12-5 Career & Case" data-title="Your career path">
+  <div class="eb"><div class="tag"><b>12·5</b> IT PROJECT MANAGEMENT ASSISTANT</div><div class="ref">XYZ Multimedia · Paris</div></div>
+  <h2 class="slide-title">The role this chapter prepares you for</h2>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:16px">
+    <div class="tile" style="flex:1"><div class="ttag">You would…</div><ul class="mlist tight" style="margin-top:8px"><li>Support the Project Management Office — document best practices, evaluate tools</li><li>Keep each project's scope &amp; schedule on track</li><li>Work with stakeholders for support</li></ul></div>
+    <div class="tile" style="flex:1"><div class="ttag">Requirements</div><ul class="mlist tight" style="margin-top:8px"><li>Degree in CS, CE, MIS, or Project Management</li><li>Knowledge of <b>PMI</b> project-management practices</li><li>Process flow-charting &amp; documentation</li><li>Word, Excel, PowerPoint; SharePoint / MS Project a plus</li></ul></div>
+    <div class="tile ink" style="flex:1"><div class="ttag">Author tips</div><ul class="mlist tight" style="margin-top:8px"><li style="color:#eaf4fb">Review this chapter &amp; systems development</li><li style="color:#eaf4fb">Research PM methods &amp; tools</li><li style="color:#eaf4fb">Ask what tools the company uses</li><li style="color:#eaf4fb">Show real project work you've done</li></ul></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout good"><b>Interview-ready:</b> the Gantt, PERT, scoring-model, and capital-budgeting tools in this deck are exactly the artifacts a PM assistant produces.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · 12-5</span><span>57</span></div>
+</section>
+
+<!-- ===== 58 · CASE DIVIDER ===== -->
+<section class="slide divider" data-slide="divcase" data-section="12-5 Career & Case" data-title="▸ Case study">
+  <div class="zwrap">
+    <div class="eb"><div class="tag"><b>CASE</b> BUSINESS PROBLEM-SOLVING</div><div class="ref">Chapter 12 capstone</div></div>
+    <div class="big-num" style="font-size:96px">TradeLens</div>
+    <h1 class="slide-title" style="margin-top:-6px;font-size:44px">Maersk's TradeLens: Digitizing the Global Supply Chain</h1>
+    <p class="lede">A blockchain project that tried to reinvent an entire industry — and everything Chapter 12 says about business cases, problem-solving, and managing change.</p>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · Case study</span><span>58</span></div>
+</section>
+
+<!-- ===== 59 · MAERSK PROBLEM ===== -->
+<section class="slide" data-slide="maersk1" data-section="12-5 Career & Case" data-title="TradeLens: the problem">
+  <div class="eb"><div class="tag"><b>CASE</b> MAERSK · THE PROBLEM</div><div class="ref">120+ countries · 300+ ports · $39B revenue</div></div>
+  <h2 class="slide-title">A legacy paper trail was Maersk's biggest burden</h2>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:18px">
+    <div style="flex:1.1">
+      <ul class="mlist">
+        <li>Shipping a refrigerated container from Kenya to Europe took <b>~30 days</b> and many organizations.</li>
+        <li>Legal documents had to be filled, submitted &amp; approved before cargo could move — a paper trail of <b>hundreds to thousands of pages</b>.</li>
+        <li>Missing documents, miscommunications, and differing regulations stretched the process even further.</li>
+        <li>The legacy, paper-based system cut shipping efficiency and added operational cost — in an industry where the top 10 lines control <b>87%</b> of capacity and competition is fierce.</li>
+      </ul>
+    </div>
+    <div style="flex:.9">
+      <div class="tile ink" style="height:100%"><div class="ttag">The opening — 2010 → 2016</div><p style="color:#eaf4fb">Maersk began exploring digitization in 2010, but ideas stalled until <b>blockchain</b> matured in 2016. Maersk partnered with <b>IBM</b> to share documents across the supply chain and cut complexity.</p><div class="divline" style="background:rgba(188,212,230,.25)"></div><p style="color:var(--beau);font-family:var(--mono);font-size:12.5px">Pilots: Kenya→Holland (2016) · live blockchain shipment (2017) · TradeLens announced (Aug 2018).</p></div>
+    </div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · Case study</span><span>59</span></div>
+</section>
+
+<!-- ===== 60 · MAERSK SOLUTION + SKEPTICISM ===== -->
+<section class="slide" data-slide="maersk2" data-section="12-5 Career & Case" data-title="TradeLens: solution & skepticism">
+  <div class="eb"><div class="tag"><b>CASE</b> MAERSK · SOLUTION &amp; PUSHBACK</div><div class="ref">A digital revolution — with resistance</div></div>
+  <h2 class="slide-title">A bold solution meets a wall of skepticism</h2>
+  <div class="spacer"></div>
+  <div class="row fill" style="gap:16px">
+    <div class="tile" style="flex:1;background:var(--good-bg);border-color:#bfe0d5"><div class="ttag" style="color:var(--good)">What TradeLens does</div><p>A blockchain platform storing a tamperproof record of transactions, shared across a network. It frees data from silos, cuts paper, and resists fraud — meant not just for Maersk but as an <b>industry-wide</b> transformation.</p></div>
+    <div class="tile" style="flex:1;background:var(--risk-bg);border-color:#e6c3bc"><div class="ttag" style="color:var(--risk)">Why rivals balked</div><p>Maersk <b>owned</b> the venture — so why would competitors enrich their biggest rival? Success required rival carriers as "trust anchors," but early on only <b>one</b> other carrier (PIL) joined. Rivals launched a competing platform, GSBN.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout warn"><b>The doubts:</b> shippers questioned the cost, the claimed 40% faster shipping, whether the market needed it, and whether one carrier's platform could scale. Many predicted it would fail.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · Case study</span><span>60</span></div>
+</section>
+
+<!-- ===== 61 · MAERSK MITIGATION + QUESTIONS ===== -->
+<section class="slide" data-slide="maersk3" data-section="12-5 Career & Case" data-title="TradeLens: mitigation & outcome">
+  <div class="eb"><div class="tag"><b>CASE</b> MAERSK · MITIGATION &amp; OUTCOME</div><div class="ref">Managing organizational change</div></div>
+  <h2 class="slide-title">How Maersk turned skeptics into partners</h2>
+  <div class="spacer"></div>
+  <div class="row" style="gap:16px">
+    <div class="tile" style="flex:1"><div class="ttag">What Maersk did</div><ul class="mlist tight" style="margin-top:8px"><li>Spun off an <b>independent subsidiary</b> to run TradeLens neutrally</li><li>Formed a <b>TradeLens Advisory Board</b> for open, fair standards</li><li>Pursued <b>ISO 27001</b> security certification</li><li>Gave carriers governance roles as trust anchors/validators</li></ul></div>
+    <div class="tile" style="flex:1;background:var(--good-bg);border-color:#bfe0d5"><div class="ttag" style="color:var(--good)">The outcome</div><ul class="mlist tight" style="margin-top:8px"><li>100+ ecosystem participants engaged</li><li><b>5 of the world's 6 largest carriers</b> signed on</li><li>10M+ shipping events processed weekly</li><li>Open governance became the key to adoption</li></ul></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="tile beau"><div class="ttag">Case study questions (12-13 → 12-16)</div><p class="small">Assess TradeLens's importance to Maersk · trace the problem-solving steps · identify the management, organization &amp; technology factors behind its problems · and explain how Maersk mitigated them.</p></div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · Case study</span><span>61</span></div>
+</section>
+<!-- ===== 62 · REVIEW SUMMARY ===== -->
+<section class="slide" data-slide="review" data-section="12-5 Career & Case" data-title="Review summary">
+  <div class="eb"><div class="tag"><b>REVIEW</b> CHAPTER 12 SUMMARY</div><div class="ref">The whole chapter in four ideas</div></div>
+  <h2 class="slide-title">Chapter 12 in four answers</h2>
+  <div class="spacer"></div>
+  <div class="grid g2 fill" style="align-content:start">
+    <div class="tile"><div class="row center" style="gap:12px"><span class="numchip">12-1</span><h3 style="margin:0;font-size:15.5px">Prove the value</h3></div><p class="small" style="margin-top:9px">Build a business case: costs vs benefits (tangible &amp; intangible), then capital budgeting. Use an IS plan, portfolio analysis &amp; scoring models to pick projects.</p></div>
+    <div class="tile"><div class="row center" style="gap:12px"><span class="numchip">12-2</span><h3 style="margin:0;font-size:15.5px">Solve the problem</h3></div><p class="small" style="margin-top:9px">Four steps: define · develop alternatives · choose (feasibility) · implement. Then design specs, testing, training, conversion &amp; maintenance.</p></div>
+    <div class="tile"><div class="row center" style="gap:12px"><span class="numchip">12-3</span><h3 style="margin:0;font-size:15.5px">Choose a method</h3></div><p class="small" style="margin-top:9px">SDLC, prototyping, end-user development, packages/SaaS, or outsourcing. Speed things up with RAD, JAD, Agile, components &amp; the cloud.</p></div>
+    <div class="tile"><div class="row center" style="gap:12px"><span class="numchip">12-4</span><h3 style="margin:0;font-size:15.5px">Manage the project</h3></div><p class="small" style="margin-top:9px">Balance scope, time, cost, quality &amp; risk. Manage change with user involvement &amp; sponsorship; track with Gantt &amp; PERT charts.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="callout good"><b>One sentence:</b> pick the right system, prove it pays, build it the right way, and manage the people-change that makes it stick.</div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · Review</span><span>62</span></div>
+</section>
+
+<!-- ===== 63 · TOOL 11 · QUIZ ===== -->
+<section class="slide" data-slide="quiz" data-section="12-5 Career & Case" data-title="Knowledge Check" data-tool="1">
+  <div class="eb"><div class="tag"><b>TOOL 11</b> CHAPTER 12 KNOWLEDGE CHECK</div><div class="ref">Test yourself · interactive</div></div>
+  <div id="quizTool" class="fill" style="min-height:0"></div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · Live tool</span><span>63</span></div>
+</section>
+
+<!-- ===== 64 · KEY TERMS ===== -->
+<section class="slide" data-slide="keyterms" data-section="12-5 Career & Case" data-title="Key terms">
+  <div class="eb"><div class="tag"><b>GLOSSARY</b> KEY TERMS</div><div class="ref">Chapter 12 vocabulary</div></div>
+  <h2 class="slide-title">The terms to know</h2>
+  <div class="spacer"></div>
+  <div class="grid g3 fill" style="align-content:start;gap:11px">
+    <div class="tile" style="padding:12px 15px"><p class="small"><b class="kterm">Business case</b> — proposal seeking approval for an investment by its costs, benefits &amp; value.</p></div>
+    <div class="tile" style="padding:12px 15px"><p class="small"><b class="kterm">Information systems plan</b> — road map for systems development.</p></div>
+    <div class="tile" style="padding:12px 15px"><p class="small"><b class="kterm">Portfolio analysis</b> — evaluating projects by risk &amp; benefit.</p></div>
+    <div class="tile" style="padding:12px 15px"><p class="small"><b class="kterm">Scoring model</b> — rating alternatives against weighted criteria.</p></div>
+    <div class="tile" style="padding:12px 15px"><p class="small"><b class="kterm">Tangible / intangible benefits</b> — quantifiable vs not-yet-quantifiable gains.</p></div>
+    <div class="tile" style="padding:12px 15px"><p class="small"><b class="kterm">Capital budgeting</b> — measuring value of long-term investments via cash flow.</p></div>
+    <div class="tile" style="padding:12px 15px"><p class="small"><b class="kterm">Systems analysis / design</b> — analyzing the problem vs modeling the solution.</p></div>
+    <div class="tile" style="padding:12px 15px"><p class="small"><b class="kterm">Feasibility study</b> — is a solution financially, technically &amp; org-ally achievable?</p></div>
+    <div class="tile" style="padding:12px 15px"><p class="small"><b class="kterm">SDLC</b> — formal, sequential systems development life cycle.</p></div>
+    <div class="tile" style="padding:12px 15px"><p class="small"><b class="kterm">Prototyping</b> — build a quick model, refine with users.</p></div>
+    <div class="tile" style="padding:12px 15px"><p class="small"><b class="kterm">RFP</b> — request for proposal sent to vendors.</p></div>
+    <div class="tile" style="padding:12px 15px"><p class="small"><b class="kterm">Conversion</b> — parallel, direct cutover, pilot, or phased switch-over.</p></div>
+    <div class="tile" style="padding:12px 15px"><p class="small"><b class="kterm">Implementation</b> — all activities toward adopting an innovation.</p></div>
+    <div class="tile" style="padding:12px 15px"><p class="small"><b class="kterm">Gantt / PERT chart</b> — timing &amp; duration vs task dependencies.</p></div>
+    <div class="tile" style="padding:12px 15px"><p class="small"><b class="kterm">User–designer gap</b> — differing priorities that impede projects.</p></div>
+  </div>
+  <div class="ft"><span><span class="dot"></span>IS 340 · Chapter 12 · Glossary</span><span>64</span></div>
+</section>
+
+<!-- ===== 65 · CLOSING ===== -->
+<section class="slide title-slide" data-slide="closing" data-section="12-5 Career & Case" data-title="Thank you">
+  <div class="tcontent">
+    <div class="brandline"><span class="sq"></span>IS 340 · Management Information Systems</div>
+    <div style="margin-top:auto">
+      <div style="font-family:var(--mono);font-size:14px;letter-spacing:.22em;color:var(--beau);margin-bottom:16px">END OF CHAPTER 12</div>
+      <h1 style="font-size:52px;line-height:1.06;font-weight:800;color:#fff;max-width:20ch;letter-spacing:-.015em">Make the case. Build it right. Manage the change.</h1>
+      <p style="font-size:17px;line-height:1.5;color:rgba(234,244,251,.82);max-width:62ch;margin-top:18px">You've covered the whole chapter and the TradeLens case — and run all 11 tools. Reopen any of them from the menu (<span class="mono" style="color:#fff">M</span>) to review before your exam.</p>
+    </div>
+    <div style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding-top:26px;border-top:1px solid rgba(188,212,230,.28)">
+      <div style="font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:rgba(234,244,251,.7)">Laudon &amp; Laudon · <i>Essentials of MIS</i>, 14th Ed. · Chapter 12</div>
+      <div style="display:flex;gap:9px">
+        <span class="pill" style="background:rgba(188,212,230,.14);color:var(--beau);border-color:rgba(188,212,230,.3)">Business case</span>
+        <span class="pill" style="background:rgba(188,212,230,.14);color:var(--beau);border-color:rgba(188,212,230,.3)">Systems building</span>
+        <span class="pill" style="background:rgba(188,212,230,.14);color:var(--beau);border-color:rgba(188,212,230,.3)">Project management</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </div>
+</div>
+
+<div id="controls">
+  <button id="prevBtn" title="Previous (Left arrow)" aria-label="Previous slide">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <div id="track"><div class="ticks"></div><div class="fill" id="progressFill"></div></div>
+  <span id="counter">1 / 1</span>
+  <button id="nextBtn" title="Next (Right arrow)" aria-label="Next slide">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+  </button>
+  <button id="menuBtn" title="Slide menu" aria-label="Open slide menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+</div>
+
+<div id="menu">
+  <div class="panel">
+    <h4>Chapter 12 · Jump to a slide <span class="close" id="menuClose">&times;</span></h4>
+    <div id="menuList"></div>
+  </div>
+</div>
+
+<div id="kbhint">Use <b>&larr; &rarr;</b> keys · <b>M</b> menu</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- registries (lazy) ---------- */
+  var toolInits = {};   // slide-id -> init fn (runs once)
+  var redraws   = {};   // slide-id -> redraw fn (runs on show + resize)
+  window.registerTool   = function(id, fn){ toolInits[id] = fn; };
+  window.registerRedraw = function(id, fn){ redraws[id]   = fn; };
+  window.__activeSlide  = null;
+
+  /* ---------- canvas helper (DPR-aware) ---------- */
+  window.mkCanvas = function(parent, w, h){
+    var cv = document.createElement("canvas");
+    cv.style.width = w + "px";
+    cv.style.height = h + "px";
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width  = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cv._w = w; cv._h = h; cv._dpr = dpr;
+    if (parent) parent.appendChild(cv);
+    return { cv: cv, ctx: ctx, w: w, h: h };
+  };
+
+  /* ---------- elements ---------- */
+  var artboard  = document.getElementById("artboard");
+  var slides    = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var counterEl = document.getElementById("counter");
+  var progress  = document.getElementById("progressFill");
+  var menu      = document.getElementById("menu");
+  var menuList  = document.getElementById("menuList");
+  var current   = 0;
+
+  /* ---------- scaling ---------- */
+  function scaleArt(){
+    var s = Math.min(window.innerWidth / 1320, window.innerHeight / 742);
+    s = Math.min(s, 1.55);
+    artboard.style.transform = "translate(-50%,-50%) scale(" + s + ")";
+  }
+
+  /* ---------- show slide ---------- */
+  function show(i){
+    if (i < 0) i = 0;
+    if (i >= slides.length) i = slides.length - 1;
+    slides[current].classList.remove("active");
+    current = i;
+    var sl = slides[current];
+    sl.classList.add("active");
+    var id = sl.getAttribute("data-slide");
+    window.__activeSlide = id;
+    if (id && toolInits[id] && !sl.getAttribute("data-inited")){
+      try { toolInits[id](); } catch(e){ console.error("tool init " + id, e); }
+      sl.setAttribute("data-inited", "1");
+    }
+    if (id && redraws[id]){ try { redraws[id](); } catch(e){ console.error("redraw " + id, e); } }
+    counterEl.textContent = (i + 1) + " / " + slides.length;
+    progress.style.width = ((i + 1) / slides.length * 100) + "%";
+    var kb = document.getElementById("kbhint");
+    if (kb && i > 0) kb.style.display = "none";
+  }
+  function next(){ show(current + 1); }
+  function prev(){ show(current - 1); }
+
+  /* ---------- controls ---------- */
+  document.getElementById("nextBtn").addEventListener("click", next);
+  document.getElementById("prevBtn").addEventListener("click", prev);
+  document.getElementById("menuBtn").addEventListener("click", openMenu);
+  document.getElementById("menuClose").addEventListener("click", closeMenu);
+  menu.addEventListener("click", function(e){ if (e.target === menu) closeMenu(); });
+
+  document.addEventListener("keydown", function(e){
+    if (menu.classList.contains("open")){
+      if (e.key === "Escape") closeMenu();
+      return;
+    }
+    var t = e.target.tagName;
+    if (t === "INPUT" || t === "SELECT" || t === "TEXTAREA") return;
+    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); next(); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+    else if (e.key === "Home") { e.preventDefault(); show(0); }
+    else if (e.key === "End") { e.preventDefault(); show(slides.length - 1); }
+    else if (e.key === "m" || e.key === "M") { openMenu(); }
+  });
+
+  window.addEventListener("resize", function(){
+    scaleArt();
+    var id = slides[current].getAttribute("data-slide");
+    if (id && redraws[id]) { try { redraws[id](); } catch(err){} }
+  });
+
+  /* ---------- menu build ---------- */
+  function openMenu(){ menu.classList.add("open"); }
+  function closeMenu(){ menu.classList.remove("open"); }
+  function buildMenu(){
+    var html = "";
+    var lastSec = null;
+    slides.forEach(function(sl, idx){
+      var sec = sl.getAttribute("data-section") || "";
+      var title = sl.getAttribute("data-title") || ("Slide " + (idx+1));
+      var isTool = sl.getAttribute("data-tool") === "1";
+      if (sec !== lastSec){
+        if (lastSec !== null) html += "</div>";
+        html += '<div class="menu-sec">' + sec + '</div><div class="menu-grid">';
+        lastSec = sec;
+      }
+      html += '<button class="menu-item' + (isTool ? " tool-mi" : "") + '" data-go="' + idx + '">' +
+              '<span class="n">' + (idx+1) + '</span><span>' + title + (isTool ? " ⚙" : "") + '</span></button>';
+    });
+    if (lastSec !== null) html += "</div>";
+    menuList.innerHTML = html;
+    Array.prototype.forEach.call(menuList.querySelectorAll(".menu-item"), function(b){
+      b.addEventListener("click", function(){ closeMenu(); show(parseInt(b.getAttribute("data-go"),10)); });
+    });
+  }
+
+  /* ---------- boot ---------- */
+  buildMenu();
+  scaleArt();
+  show(0);
+})();
+/* ===================== IS 340 · CH.12 INTERACTIVE TOOLS ===================== */
+(function () {
+  "use strict";
+  var mk = window.mkCanvas;
+
+  /* ---------------- shared helpers ---------------- */
+  function money(n) {
+    var s = Math.round(Math.abs(n)).toLocaleString("en-US");
+    return (n < 0 ? "\u2212$" : "$") + s;
+  }
+  function num(n, d) {
+    return Number(n).toLocaleString("en-US", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  }
+  function pct(n, d) { return Number(n).toFixed(d === undefined ? 1 : d) + "%"; }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  var HINT_SVG =
+    '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg>';
+
+  function shell(root, title, hint, bodyHTML) {
+    root.innerHTML =
+      '<div class="tool" style="height:100%">' +
+      '<div class="tool-head"><div class="tt"><h3>' + title + "</h3></div>" +
+      '<span class="live-badge"><span class="blip"></span>Interactive</span></div>' +
+      '<div class="tool-hint">' + HINT_SVG + "<span>" + hint + "</span></div>" +
+      '<div class="tool-body">' + bodyHTML + "</div>" +
+      "</div>";
+    return root.querySelector(".tool-body");
+  }
+  // measure a laid-out element (unscaled layout px); fall back if not ready
+  function dims(elm, fw, fh) {
+    var w = elm.clientWidth || fw, h = elm.clientHeight || fh;
+    return { w: Math.max(40, w), h: Math.max(40, h) };
+  }
+  function slider(id, label, min, max, val, step, unit) {
+    var fill = ((val - min) / (max - min) * 100).toFixed(1);
+    return (
+      '<div class="ctrl"><label>' + label +
+      '<span class="val" id="' + id + 'V">' + val + (unit || "") + "</span></label>" +
+      '<input type="range" id="' + id + '" min="' + min + '" max="' + max + '" value="' + val +
+      '" step="' + (step || 1) + '" style="--fill:' + fill + '%"></div>'
+    );
+  }
+  function bindSlider(id, fmt, cb) {
+    var s = document.getElementById(id), v = document.getElementById(id + "V");
+    function upd() {
+      var val = parseFloat(s.value);
+      s.style.setProperty("--fill", ((val - s.min) / (s.max - s.min) * 100).toFixed(1) + "%");
+      if (v) v.textContent = fmt ? fmt(val) : val;
+      if (cb) cb(val);
+    }
+    s.addEventListener("input", upd);
+    upd();
+    return s;
+  }
+
+  /* ---------------- pure formulas (also exposed for the test harness) ---------------- */
+  var F = {
+    npv: function (rate, cfs) {
+      var s = 0;
+      for (var t = 0; t < cfs.length; t++) s += cfs[t] / Math.pow(1 + rate, t);
+      return s;
+    },
+    irr: function (cfs) {
+      var f = function (r) { var s = 0; for (var t = 0; t < cfs.length; t++) s += cfs[t] / Math.pow(1 + r, t); return s; };
+      var lo = -0.9, hi = 5.0, flo = f(lo), fhi = f(hi);
+      if (isNaN(flo) || isNaN(fhi) || flo * fhi > 0) return null;
+      for (var i = 0; i < 200; i++) {
+        var mid = (lo + hi) / 2, fm = f(mid);
+        if (Math.abs(fm) < 1e-7) return mid;
+        if (flo * fm < 0) { hi = mid; fhi = fm; } else { lo = mid; flo = fm; }
+      }
+      return (lo + hi) / 2;
+    },
+    payback: function (initial, inflows) {
+      var cum = 0;
+      for (var t = 0; t < inflows.length; t++) {
+        if (cum + inflows[t] >= initial) {
+          var need = initial - cum;
+          return t + (inflows[t] > 0 ? need / inflows[t] : 0);
+        }
+        cum += inflows[t];
+      }
+      return null;
+    },
+    roi: function (initial, inflows) {
+      var total = 0, y = inflows.length;
+      for (var t = 0; t < inflows.length; t++) total += inflows[t];
+      var net = total - initial;
+      return y ? (net / y) / initial * 100 : 0;
+    },
+    scoreTotal: function (weights, scores) {
+      var s = 0;
+      for (var i = 0; i < weights.length; i++) s += weights[i] * scores[i];
+      return s;
+    },
+    offshore: function (base, addPcts) {
+      var extra = 0;
+      for (var i = 0; i < addPcts.length; i++) extra += addPcts[i];
+      return { total: base * (1 + extra / 100), markup: extra };
+    },
+    cpm: function (tasks) {
+      var map = {}, i, t;
+      for (i = 0; i < tasks.length; i++) {
+        t = tasks[i];
+        map[t.id] = { id: t.id, name: t.name, dur: t.dur, deps: t.deps.slice(), succ: [] };
+      }
+      for (i = 0; i < tasks.length; i++)
+        for (var j = 0; j < tasks[i].deps.length; j++) map[tasks[i].deps[j]].succ.push(tasks[i].id);
+      var indeg = {}, q = [], order = [], id;
+      for (id in map) indeg[id] = map[id].deps.length;
+      for (id in map) if (indeg[id] === 0) q.push(id);
+      while (q.length) {
+        id = q.shift(); order.push(id);
+        for (i = 0; i < map[id].succ.length; i++) { var s = map[id].succ[i]; if (--indeg[s] === 0) q.push(s); }
+      }
+      for (i = 0; i < order.length; i++) {
+        var n = map[order[i]]; n.ES = 0;
+        for (j = 0; j < n.deps.length; j++) n.ES = Math.max(n.ES, map[n.deps[j]].EF);
+        n.EF = n.ES + n.dur;
+      }
+      var proj = 0;
+      for (i = 0; i < order.length; i++) proj = Math.max(proj, map[order[i]].EF);
+      for (i = order.length - 1; i >= 0; i--) {
+        var m = map[order[i]];
+        if (m.succ.length) { m.LF = Infinity; for (j = 0; j < m.succ.length; j++) m.LF = Math.min(m.LF, map[m.succ[j]].LS); }
+        else m.LF = proj;
+        m.LS = m.LF - m.dur; m.slack = m.LS - m.ES; m.crit = m.slack < 1e-6;
+      }
+      return { map: map, order: order, proj: proj };
+    }
+  };
+  window.__f_npv = F.npv; window.__f_irr = F.irr; window.__f_payback = F.payback;
+  window.__f_roi = F.roi; window.__f_scoreTotal = F.scoreTotal; window.__f_offshore = F.offshore;
+  window.__f_cpm = F.cpm;
+
+  /* ============================================================= */
+  /* TOOL 1 · BUSINESS CASE BUILDER (factors)                       */
+  /* ============================================================= */
+  window.registerTool("factors", function () {
+    var root = document.getElementById("factorsTool");
+    var FACTORS = [
+      { k: "strat", t: "Strategic advantage", d: "Lower cost, new scope, edge over competitors, or differentiation", w: 20 },
+      { k: "decide", t: "Improved decision making", d: "Better, faster, more informed decisions", w: 14 },
+      { k: "relate", t: "Customer / supplier ties", d: "Stronger relationships & intimacy", w: 12 },
+      { k: "survive", t: "Survival / necessity", d: "Required to compete or comply", w: 16 },
+      { k: "newprod", t: "New products & services", d: "Enables offerings not possible before", w: 12 },
+      { k: "finance", t: "Financial rationale", d: "Positive ROI / NPV — pays for itself", w: 20 },
+      { k: "itplan", t: "Fits the IT plan", d: "Aligns with the firm's information systems plan", w: 6 }
+    ];
+    var picked = {};
+    var body = shell(root, "Business Case Builder",
+      "Toggle the factors your proposed system delivers. The strength meter and verdict update instantly \u2014 no numbers to enter.",
+      '<div style="width:340px;flex:none;overflow:auto;padding-right:4px" id="facList"></div>' +
+      '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">' +
+        '<div id="facGauge" style="flex:1;min-height:0;background:var(--beau-mist);border:1px solid var(--line);border-radius:12px;position:relative"></div>' +
+        '<div class="readout"><div class="rlab">Business case verdict</div><div class="rval" id="facVerdict">\u2014</div>' +
+        '<div id="facMsg" style="font-size:12.5px;color:var(--beau);margin-top:8px;line-height:1.45;font-family:var(--mono)"></div></div>' +
+      "</div>");
+
+    var list = document.getElementById("facList"), html = "";
+    for (var i = 0; i < FACTORS.length; i++) {
+      var f = FACTORS[i];
+      html += '<button class="facItem" data-k="' + f.k + '" style="width:100%;text-align:left;border:1.5px solid var(--line-2);background:#fff;border-radius:11px;padding:11px 13px;margin-bottom:9px;cursor:pointer;transition:.12s;display:block">' +
+        '<div style="display:flex;align-items:center;gap:9px"><span class="facDot" style="width:16px;height:16px;border-radius:5px;border:2px solid var(--accent-2);flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#fff"></span>' +
+        '<b style="font-size:13.5px;color:var(--ink)">' + f.t + '</b><span style="margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink-3)">+' + f.w + '</span></div>' +
+        '<div style="font-size:12px;color:var(--ink-2);margin-top:4px;padding-left:25px;line-height:1.4">' + f.d + '</div></button>';
+    }
+    list.innerHTML = html;
+
+    var cvs = mk(document.getElementById("facGauge"), dims(document.getElementById("facGauge"), 760, 360).w, dims(document.getElementById("facGauge"), 760, 360).h);
+
+    function score() { var s = 0; for (var i = 0; i < FACTORS.length; i++) if (picked[FACTORS[i].k]) s += FACTORS[i].w; return s; }
+    function tier(s) {
+      if (s === 0) return { t: "No case yet", c: "#6E8899", m: "Select the benefits your system will deliver to start building the case." };
+      if (s < 30) return { t: "Weak", c: "#BF5D50", m: "Thin justification. Executives will likely ask for stronger strategic or financial grounds." };
+      if (s < 55) return { t: "Moderate", c: "#CC9741", m: "A reasonable case. Strengthen it with a clear financial rationale and strategic value." };
+      if (s < 80) return { t: "Strong", c: "#2C7FB8", m: "A solid, fundable business case spanning several value dimensions." };
+      return { t: "Compelling", c: "#3C8C77", m: "A comprehensive case \u2014 strategic, financial, and operational value all covered." };
+    }
+    function draw() {
+      var ctx = cvs.ctx, w = cvs.w, h = cvs.h; ctx.clearRect(0, 0, w, h);
+      var s = score(), tr = tier(s);
+      var cx = w / 2, cy = h * 0.72, R = Math.min(w * 0.36, h * 0.6);
+      // arc track
+      ctx.lineWidth = Math.max(16, R * 0.16); ctx.lineCap = "round";
+      ctx.strokeStyle = "#D5E6F1";
+      ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI, 2 * Math.PI); ctx.stroke();
+      // value arc
+      var frac = clamp(s / 100, 0, 1);
+      ctx.strokeStyle = tr.c;
+      ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI, Math.PI + Math.PI * frac); ctx.stroke();
+      // ticks
+      ctx.fillStyle = "#6E8899"; ctx.font = "11px ui-monospace,monospace"; ctx.textAlign = "center";
+      ctx.fillText("0", cx - R, cy + 20); ctx.fillText("100", cx + R, cy + 20);
+      // center number
+      ctx.fillStyle = tr.c; ctx.font = "700 " + Math.round(R * 0.42) + "px ui-monospace,monospace"; ctx.textBaseline = "alphabetic";
+      ctx.fillText(String(s), cx, cy - R * 0.05);
+      ctx.fillStyle = "#33566B"; ctx.font = "600 13px \"Segoe UI\",sans-serif";
+      ctx.fillText("case strength / 100", cx, cy - R * 0.05 + 22);
+      document.getElementById("facVerdict").textContent = tr.t;
+      document.getElementById("facVerdict").style.color = "#fff";
+      document.getElementById("facMsg").textContent = tr.m;
+    }
+    Array.prototype.forEach.call(list.querySelectorAll(".facItem"), function (b) {
+      b.addEventListener("click", function () {
+        var k = b.getAttribute("data-k"); picked[k] = !picked[k];
+        var dot = b.querySelector(".facDot");
+        if (picked[k]) { b.style.borderColor = "var(--accent)"; b.style.background = "var(--beau-pale)"; dot.style.background = "var(--accent)"; dot.textContent = "\u2713"; }
+        else { b.style.borderColor = "var(--line-2)"; b.style.background = "#fff"; dot.style.background = "transparent"; dot.textContent = ""; }
+        draw();
+      });
+    });
+    window.registerRedraw("factors", draw); draw();
+  });
+
+  /* ============================================================= */
+  /* TOOL 2 · PORTFOLIO ANALYSIS (portfolio)                        */
+  /* ============================================================= */
+  window.registerTool("portfolio", function () {
+    var root = document.getElementById("portfolioTool");
+    var projects = [
+      { n: "Mobile ordering app", b: 82, r: 35 },
+      { n: "Legacy ERP rewrite", b: 70, r: 88 },
+      { n: "Payroll upgrade", b: 30, r: 22 },
+      { n: "Blockchain pilot", b: 55, r: 80 }
+    ];
+    var body = shell(root, "Project Portfolio Analysis",
+      "Rate a project's benefit and risk, then Add it to the grid. Position tells you whether to pursue, examine, or avoid it.",
+      '<div style="width:300px;flex:none;overflow:auto">' +
+        '<input type="text" id="pfName" placeholder="Project name" style="margin-bottom:12px">' +
+        slider("pfBen", "Benefit to firm", 0, 100, 60, 1, "") +
+        slider("pfRisk", "Project risk", 0, 100, 40, 1, "") +
+        '<div style="display:flex;gap:8px;margin-top:4px"><button class="btn sm" id="pfAdd">+ Add project</button>' +
+        '<button class="btn ghost sm" id="pfClear">Clear</button></div>' +
+        '<div id="pfClass" class="callout" style="margin-top:14px;font-size:13px"></div>' +
+      "</div>" +
+      '<div style="flex:1;min-width:0" id="pfGrid"><div style="width:100%;height:100%;background:#fff;border:1px solid var(--line);border-radius:12px"></div></div>');
+
+    var host = document.getElementById("pfGrid").firstChild;
+    var d = dims(document.getElementById("pfGrid"), 720, 520);
+    var cvs = mk(host, d.w, d.h);
+    bindSlider("pfBen"); bindSlider("pfRisk");
+
+    function quad(b, r) {
+      if (r >= 50 && b >= 50) return { t: "Identify & Examine", c: "#CC9741", m: "High benefit, high risk. Examine closely \u2014 big payoff but manage the risk carefully." };
+      if (r < 50 && b >= 50) return { t: "Pursue", c: "#3C8C77", m: "High benefit, low risk. Ideal \u2014 pursue these projects first." };
+      if (r < 50 && b < 50) return { t: "Routine", c: "#2C7FB8", m: "Low benefit, low risk. Routine \u2014 undertake if resources allow." };
+      return { t: "Avoid", c: "#BF5D50", m: "Low benefit, high risk. Avoid \u2014 rarely worth the exposure." };
+    }
+    function draw() {
+      var ctx = cvs.ctx, w = cvs.w, h = cvs.h; ctx.clearRect(0, 0, w, h);
+      var pad = 46, gx = pad, gy = 20, gw = w - pad - 20, gh = h - pad - 24;
+      // quadrant fills
+      var mx = gx + gw / 2, my = gy + gh / 2;
+      ctx.fillStyle = "#E3F1EC"; ctx.fillRect(mx, gy, gw / 2, gh / 2);           // high benefit / low risk (top-right)
+      ctx.fillStyle = "#F7EEDB"; ctx.fillRect(mx, my, gw / 2, gh / 2);           // high benefit / high risk (bottom-right)
+      ctx.fillStyle = "#EEF5FA"; ctx.fillRect(gx, gy, gw / 2, gh / 2);           // low benefit / low risk (top-left)
+      ctx.fillStyle = "#F6E3DF"; ctx.fillRect(gx, my, gw / 2, gh / 2);           // low benefit / high risk (bottom-left)
+      // grid border + mid lines
+      ctx.strokeStyle = "#AEC9DC"; ctx.lineWidth = 1.5; ctx.strokeRect(gx, gy, gw, gh);
+      ctx.beginPath(); ctx.moveTo(mx, gy); ctx.lineTo(mx, gy + gh); ctx.moveTo(gx, my); ctx.lineTo(gx + gw, my); ctx.stroke();
+      // labels
+      ctx.fillStyle = "#33566B"; ctx.font = "700 12px \"Segoe UI\",sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("PURSUE", mx + gw / 4, gy + 18);
+      ctx.fillText("ROUTINE", gx + gw / 4, gy + 18);
+      ctx.fillText("IDENTIFY & EXAMINE", mx + gw / 4, my + 18);
+      ctx.fillText("AVOID", gx + gw / 4, my + 18);
+      // axes text
+      ctx.fillStyle = "#6E8899"; ctx.font = "11px ui-monospace,monospace";
+      ctx.fillText("Benefit to firm \u2192", gx + gw / 2, gy + gh + 30);
+      ctx.save(); ctx.translate(gx - 30, gy + gh / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("\u2190 Higher risk", 0, 0); ctx.restore();
+      ctx.textAlign = "left"; ctx.fillText("low", gx + 2, gy + gh + 16); ctx.textAlign = "right"; ctx.fillText("high", gx + gw - 2, gy + gh + 16);
+      // plot points
+      for (var i = 0; i < projects.length; i++) {
+        var p = projects[i];
+        var px = gx + p.b / 100 * gw, py = gy + (1 - p.r / 100) * gh;
+        var qc = quad(p.b, p.r).c;
+        ctx.beginPath(); ctx.arc(px, py, 8, 0, 2 * Math.PI); ctx.fillStyle = qc; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
+        ctx.fillStyle = "#0F2A3A"; ctx.font = "600 11px \"Segoe UI\",sans-serif"; ctx.textAlign = "left";
+        var tx = px + 12; if (tx > gx + gw - 90) { ctx.textAlign = "right"; tx = px - 12; }
+        ctx.fillText(p.n, tx, py + 4);
+      }
+      var cb = parseFloat(document.getElementById("pfBen").value), cr = parseFloat(document.getElementById("pfRisk").value);
+      var qq = quad(cb, cr);
+      document.getElementById("pfClass").innerHTML = "<b style=\"color:" + qq.c + "\">Current selection \u2192 " + qq.t + ".</b> " + qq.m;
+    }
+    document.getElementById("pfAdd").addEventListener("click", function () {
+      var nm = document.getElementById("pfName").value.trim() || ("Project " + (projects.length + 1));
+      projects.push({ n: nm, b: parseFloat(document.getElementById("pfBen").value), r: parseFloat(document.getElementById("pfRisk").value) });
+      document.getElementById("pfName").value = ""; draw();
+    });
+    document.getElementById("pfClear").addEventListener("click", function () { projects = []; draw(); });
+    document.getElementById("pfBen").addEventListener("input", draw);
+    document.getElementById("pfRisk").addEventListener("input", draw);
+    window.registerRedraw("portfolio", draw); draw();
+  });
+
+  /* ============================================================= */
+  /* TOOL 3 · SCORING MODEL (scoring)                               */
+  /* ============================================================= */
+  window.registerTool("scoring", function () {
+    var root = document.getElementById("scoringTool");
+    var crit = [
+      { t: "Order processing capability", w: 0.30, a: 4, b: 5 },
+      { t: "Ease of use", w: 0.20, a: 3, b: 5 },
+      { t: "Mobile access", w: 0.20, a: 2, b: 5 },
+      { t: "Vendor support", w: 0.15, a: 4, b: 4 },
+      { t: "Cost (lower is better score)", w: 0.15, a: 5, b: 3 }
+    ];
+    var rows = "";
+    for (var i = 0; i < crit.length; i++) {
+      rows += '<tr><td style="color:var(--ink);font-weight:600">' + crit[i].t + "</td>" +
+        '<td class="num"><input type="number" id="scw' + i + '" value="' + crit[i].w + '" step="0.05" min="0" max="1" style="width:64px;padding:5px"></td>' +
+        '<td class="num"><input type="number" id="sca' + i + '" value="' + crit[i].a + '" min="0" max="5" step="1" style="width:56px;padding:5px"></td>' +
+        '<td class="num"><input type="number" id="scb' + i + '" value="' + crit[i].b + '" min="0" max="5" step="1" style="width:56px;padding:5px"></td></tr>';
+    }
+    var body = shell(root, "Weighted Scoring Model",
+      "Set each criterion's weight, then score the two systems 0\u20135. Weighted totals decide the winner \u2014 like Table 12.2.",
+      '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">' +
+        '<table class="dt"><thead><tr><th>Criterion</th><th style="text-align:right">Weight</th><th style="text-align:right">System A</th><th style="text-align:right">System B</th></tr></thead><tbody>' +
+        rows + "</tbody></table>" +
+        '<div style="font-family:var(--mono);font-size:11px;color:var(--ink-3)" id="scWsum"></div>' +
+      "</div>" +
+      '<div style="width:250px;flex:none;display:flex;flex-direction:column;gap:12px">' +
+        '<div class="readout"><div class="rlab">System A total</div><div class="rval" id="scTotA">0</div></div>' +
+        '<div class="readout" style="background:#123F5F"><div class="rlab">System B total</div><div class="rval" id="scTotB">0</div></div>' +
+        '<div class="callout good" id="scWin" style="font-size:13.5px">\u2014</div>' +
+      "</div>");
+
+    function calc() {
+      var ws = [], as = [], bs = [], wsum = 0;
+      for (var i = 0; i < crit.length; i++) {
+        var w = parseFloat(document.getElementById("scw" + i).value) || 0;
+        var a = parseFloat(document.getElementById("sca" + i).value) || 0;
+        var b = parseFloat(document.getElementById("scb" + i).value) || 0;
+        ws.push(w); as.push(a); bs.push(b); wsum += w;
+      }
+      // scale to a 0-1000 style figure for readability
+      var ta = F.scoreTotal(ws, as) * 200, tb = F.scoreTotal(ws, bs) * 200;
+      document.getElementById("scTotA").textContent = num(ta, 0);
+      document.getElementById("scTotB").textContent = num(tb, 0);
+      document.getElementById("scWsum").textContent = "Weights sum to " + wsum.toFixed(2) + (Math.abs(wsum - 1) > 0.001 ? "  (tip: weights normally total 1.00)" : "  \u2713");
+      var win = document.getElementById("scWin");
+      if (Math.abs(ta - tb) < 0.5) { win.className = "callout"; win.innerHTML = "<b>It's a tie.</b> Adjust weights or scores to break it."; }
+      else if (ta > tb) { win.className = "callout"; win.style.borderColor = "var(--accent)"; win.innerHTML = "<b>System A wins</b> by " + num(ta - tb, 0) + " points."; }
+      else { win.className = "callout good"; win.innerHTML = "<b>System B wins</b> by " + num(tb - ta, 0) + " points \u2014 the better-rounded choice."; }
+    }
+    for (var i = 0; i < crit.length; i++) {
+      ["scw", "sca", "scb"].forEach(function (p) { document.getElementById(p + i).addEventListener("input", calc); });
+    }
+    window.registerRedraw("scoring", calc); calc();
+  });
+
+  /* ============================================================= */
+  /* TOOL 4 · BENEFITS SORTER (benefits)                            */
+  /* ============================================================= */
+  window.registerTool("benefits", function () {
+    var root = document.getElementById("benefitsTool");
+    var ITEMS = [
+      { t: "Lower operational costs", tan: true },
+      { t: "Increased productivity", tan: true },
+      { t: "Reduced workforce", tan: true },
+      { t: "Lower computer & vendor costs", tan: true },
+      { t: "Reduced facility costs", tan: true },
+      { t: "Improved decision making", tan: false },
+      { t: "Higher customer satisfaction", tan: false },
+      { t: "Improved organizational image", tan: false },
+      { t: "Increased organizational flexibility", tan: false },
+      { t: "More timely information", tan: false }
+    ];
+    for (var i = ITEMS.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = ITEMS[i]; ITEMS[i] = ITEMS[j]; ITEMS[j] = tmp; }
+    var assign = {}; // idx -> 'T' | 'I' | undefined
+    var body = shell(root, "Tangible vs Intangible Benefits",
+      "Click a benefit to file it. First click \u2192 Tangible, second \u2192 Intangible, third clears it. Then press Check.",
+      '<div style="flex:1;min-width:0;display:flex;flex-direction:column">' +
+        '<div id="bnPool" style="display:flex;flex-wrap:wrap;gap:9px;align-content:flex-start"></div>' +
+        '<div style="margin-top:auto;display:flex;gap:9px;padding-top:12px"><button class="btn" id="bnCheck">Check answers</button>' +
+        '<button class="btn ghost" id="bnReset">Reset</button>' +
+        '<div id="bnScore" style="margin-left:auto;align-self:center;font-family:var(--mono);font-weight:700;color:var(--accent)"></div></div>' +
+      "</div>" +
+      '<div style="width:200px;flex:none;display:flex;flex-direction:column;gap:12px">' +
+        '<div class="metric good" style="min-width:0"><div class="ml">Tangible = measurable $</div><div class="mv" id="bnT">0</div></div>' +
+        '<div class="metric" style="min-width:0;background:var(--beau-pale)"><div class="ml">Intangible = hard to quantify</div><div class="mv" id="bnI">0</div></div>' +
+        '<div class="callout" style="font-size:12.5px">Tangible benefits can be measured and assigned a dollar value. Intangible benefits (better service, image, decisions) matter but resist direct measurement.</div>' +
+      "</div>");
+
+    var pool = document.getElementById("bnPool");
+    function render() {
+      var html = "", tc = 0, ic = 0;
+      for (var i = 0; i < ITEMS.length; i++) {
+        var a = assign[i], bg = "#fff", bd = "var(--line-2)", col = "var(--ink-2)", tag = "";
+        if (a === "T") { bg = "var(--good-bg)"; bd = "#8fceba"; col = "var(--good)"; tag = " \u2192 Tangible"; tc++; }
+        else if (a === "I") { bg = "var(--beau-pale)"; bd = "var(--accent-2)"; col = "var(--accent)"; tag = " \u2192 Intangible"; ic++; }
+        html += '<button class="bnItem" data-i="' + i + '" style="border:1.5px solid ' + bd + ';background:' + bg + ';color:' + col +
+          ';border-radius:20px;padding:9px 15px;font-size:12.5px;font-weight:600;cursor:pointer;transition:.12s">' + esc(ITEMS[i].t) +
+          '<span style="font-family:var(--mono);font-size:10.5px;opacity:.8">' + tag + "</span></button>";
+      }
+      pool.innerHTML = html;
+      document.getElementById("bnT").textContent = tc; document.getElementById("bnI").textContent = ic;
+      Array.prototype.forEach.call(pool.querySelectorAll(".bnItem"), function (b) {
+        b.addEventListener("click", function () {
+          var i = +b.getAttribute("data-i");
+          assign[i] = assign[i] === "T" ? "I" : (assign[i] === "I" ? undefined : "T");
+          document.getElementById("bnScore").textContent = ""; render();
+        });
+      });
+    }
+    document.getElementById("bnCheck").addEventListener("click", function () {
+      var right = 0, done = 0;
+      Array.prototype.forEach.call(pool.querySelectorAll(".bnItem"), function (b) {
+        var i = +b.getAttribute("data-i"), a = assign[i];
+        if (!a) return; done++;
+        var correct = (a === "T") === ITEMS[i].tan;
+        if (correct) right++;
+        b.style.boxShadow = correct ? "0 0 0 2px #3C8C77" : "0 0 0 2px #BF5D50";
+      });
+      document.getElementById("bnScore").textContent = right + " / " + ITEMS.length + " correct" + (done < ITEMS.length ? "  (" + (ITEMS.length - done) + " unfiled)" : "");
+    });
+    document.getElementById("bnReset").addEventListener("click", function () { assign = {}; document.getElementById("bnScore").textContent = ""; render(); });
+    window.registerRedraw("benefits", function () {}); render();
+  });
+
+  /* ============================================================= */
+  /* TOOL 5 · CAPITAL BUDGETING CALCULATOR (capital)                */
+  /* ============================================================= */
+  window.registerTool("capital", function () {
+    var root = document.getElementById("capitalTool");
+    var body = shell(root, "Capital Budgeting Calculator",
+      "Drag the investment, yearly benefit, growth and discount rate. NPV, IRR, ROI and payback recompute live \u2014 like Figure 12.3.",
+      '<div style="width:300px;flex:none;overflow:auto">' +
+        slider("cbInit", "Initial investment", 50, 1500, 400, 10, "k") +
+        slider("cbFlow", "Year-1 net benefit", 10, 600, 120, 5, "k") +
+        slider("cbGrow", "Annual benefit growth", -10, 40, 12, 1, "%") +
+        slider("cbYears", "Project length", 3, 10, 6, 1, " yrs") +
+        slider("cbRate", "Discount rate", 2, 25, 8, 1, "%") +
+      "</div>" +
+      '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">' +
+        '<div class="metricrow">' +
+          '<div class="metric"><div class="ml">Net present value</div><div class="mv" id="cbNPV">\u2014</div></div>' +
+          '<div class="metric"><div class="ml">Internal rate of return</div><div class="mv" id="cbIRR">\u2014</div></div>' +
+        "</div>" +
+        '<div class="metricrow">' +
+          '<div class="metric"><div class="ml">Payback period</div><div class="mv" id="cbPB">\u2014</div></div>' +
+          '<div class="metric"><div class="ml">Accounting ROI</div><div class="mv" id="cbROI">\u2014</div></div>' +
+        "</div>" +
+        '<div id="cbChart" style="flex:1;min-height:0;background:#fff;border:1px solid var(--line);border-radius:12px"></div>' +
+        '<div class="callout" id="cbVerdict" style="font-size:13px">\u2014</div>' +
+      "</div>");
+
+    var host = document.getElementById("cbChart");
+    var d = dims(host, 720, 240);
+    var cvs = mk(host, d.w, d.h);
+    var fmtK = function (v) { return v + "k"; };
+    var fmtP = function (v) { return v + "%"; };
+    var fmtY = function (v) { return v + " yrs"; };
+
+    function state() {
+      return {
+        init: parseFloat(document.getElementById("cbInit").value) * 1000,
+        f1: parseFloat(document.getElementById("cbFlow").value) * 1000,
+        grow: parseFloat(document.getElementById("cbGrow").value) / 100,
+        years: parseInt(document.getElementById("cbYears").value, 10),
+        rate: parseFloat(document.getElementById("cbRate").value) / 100
+      };
+    }
+    function flows(s) { var arr = []; for (var y = 0; y < s.years; y++) arr.push(s.f1 * Math.pow(1 + s.grow, y)); return arr; }
+
+    function calc() {
+      var s = state(), inf = flows(s);
+      var cfs = [-s.init].concat(inf);
+      var npv = F.npv(s.rate, cfs);
+      var irr = F.irr(cfs);
+      var pb = F.payback(s.init, inf);
+      var roi = F.roi(s.init, inf);
+      document.getElementById("cbNPV").textContent = money(npv);
+      document.getElementById("cbNPV").parentNode.className = "metric " + (npv >= 0 ? "good" : "risk");
+      document.getElementById("cbIRR").textContent = irr === null ? "n/a" : pct(irr * 100, 1);
+      document.getElementById("cbIRR").parentNode.className = "metric " + (irr !== null && irr > s.rate ? "good" : "warn");
+      document.getElementById("cbPB").textContent = pb === null ? ">" + s.years + " yrs" : pb.toFixed(1) + " yrs";
+      document.getElementById("cbROI").textContent = pct(roi, 1);
+      var v = document.getElementById("cbVerdict");
+      if (npv >= 0 && irr !== null && irr > s.rate) { v.className = "callout good"; v.innerHTML = "<b>Accept.</b> NPV is positive and IRR (" + pct(irr * 100, 1) + ") beats the " + pct(s.rate * 100, 0) + " hurdle rate \u2014 the system creates value."; }
+      else if (npv >= 0) { v.className = "callout"; v.innerHTML = "<b>Marginal.</b> NPV is positive but the IRR is close to the discount rate \u2014 sensitive to assumptions."; }
+      else { v.className = "callout warn"; v.innerHTML = "<b>Reject on these numbers.</b> NPV is negative \u2014 the discounted benefits don't cover the investment."; }
+      drawChart(s, inf, cfs);
+    }
+    function drawChart(s, inf, cfs) {
+      var ctx = cvs.ctx, w = cvs.w, h = cvs.h; ctx.clearRect(0, 0, w, h);
+      var padL = 20, padR = 14, padT = 16, padB = 26;
+      var n = cfs.length, bw = (w - padL - padR) / n * 0.62, gap = (w - padL - padR) / n;
+      var maxv = 0; for (var i = 0; i < cfs.length; i++) maxv = Math.max(maxv, Math.abs(cfs[i]));
+      maxv = maxv || 1;
+      var zeroY = padT + (h - padT - padB) * (Math.max.apply(null, cfs.map(function (x) { return x; })) / maxv) * 0 + (h - padB) / 1;
+      // baseline at 60% down
+      var base = h - padB;
+      var scale = (base - padT) / maxv;
+      ctx.strokeStyle = "#CFE0EC"; ctx.beginPath(); ctx.moveTo(padL, base); ctx.lineTo(w - padR, base); ctx.stroke();
+      for (i = 0; i < cfs.length; i++) {
+        var x = padL + gap * i + (gap - bw) / 2;
+        var val = cfs[i];
+        var bh = Math.abs(val) * scale * 0.9;
+        var y = val >= 0 ? base - bh : base;
+        ctx.fillStyle = val >= 0 ? "#2C7FB8" : "#BF5D50";
+        ctx.fillRect(x, y, bw, bh);
+        ctx.fillStyle = "#6E8899"; ctx.font = "10px ui-monospace,monospace"; ctx.textAlign = "center";
+        ctx.fillText(i === 0 ? "Y0" : "Y" + i, x + bw / 2, base + 15);
+      }
+      ctx.fillStyle = "#0F2A3A"; ctx.font = "600 11px \"Segoe UI\",sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("Cash flow by year  (red = investment, blue = net benefit)", padL, padT - 2);
+    }
+    ["cbInit", "cbFlow"].forEach(function (id) { bindSlider(id, fmtK, calc); });
+    bindSlider("cbGrow", fmtP, calc); bindSlider("cbYears", fmtY, calc); bindSlider("cbRate", fmtP, calc);
+    window.registerRedraw("capital", calc); calc();
+  });
+
+  /* ============================================================= */
+  /* TOOL 6 · CONVERSION SIMULATOR (conversion)                     */
+  /* ============================================================= */
+  window.registerTool("conversion", function () {
+    var root = document.getElementById("conversionTool");
+    var STRAT = {
+      parallel: { name: "Parallel", risk: "Low", rc: "#3C8C77", cost: "High",
+        desc: "Old and new systems run together until the new one is proven. Safest \u2014 but you pay to run both.",
+        old: function (t) { return t < 0.85 ? 1 : (1 - (t - 0.85) / 0.15); }, neu: function (t) { return t < 0.1 ? 0 : Math.min(1, (t - 0.1) / 0.75); } },
+      direct: { name: "Direct cutover", risk: "High", rc: "#BF5D50", cost: "Low",
+        desc: "Old system switched off and new one switched on at a set date. Cheapest \u2014 but risky if the new system fails.",
+        old: function (t) { return t < 0.5 ? 1 : 0; }, neu: function (t) { return t < 0.5 ? 0 : 1; } },
+      pilot: { name: "Pilot study", risk: "Medium", rc: "#CC9741", cost: "Medium",
+        desc: "New system introduced to one area first; once it works, it rolls out everywhere.",
+        old: function (t) { return t < 0.3 ? 1 : Math.max(0, 1 - (t - 0.3) / 0.6); }, neu: function (t) { return t < 0.3 ? 0.15 : Math.min(1, 0.15 + (t - 0.3) / 0.55); } },
+      phased: { name: "Phased approach", risk: "Low\u2013Med", rc: "#2C7FB8", cost: "Medium",
+        desc: "New system introduced in stages, module by module, until it fully replaces the old.",
+        old: function (t) { return Math.max(0, 1 - Math.floor(t * 4) / 4); }, neu: function (t) { return Math.min(1, Math.floor(t * 4 + 0.001) / 4); } }
+    };
+    var cur = "parallel", tpos = 0, playing = false, raf = null;
+    var body = shell(root, "System Conversion Simulator",
+      "Pick a switch-over strategy and press Play. Watch how the old and new systems hand off \u2014 and how much risk each carries.",
+      '<div style="width:260px;flex:none;display:flex;flex-direction:column;gap:10px">' +
+        '<div style="display:flex;flex-wrap:wrap;gap:7px" id="cvStrat"></div>' +
+        '<div style="display:flex;gap:8px;margin-top:2px"><button class="btn" id="cvPlay">\u25B6 Play</button><button class="btn ghost" id="cvReset">Reset</button></div>' +
+        '<div class="metricrow" style="margin-top:4px"><div class="metric" style="min-width:0"><div class="ml">Risk</div><div class="mv" id="cvRisk">\u2014</div></div>' +
+        '<div class="metric" style="min-width:0"><div class="ml">Cost</div><div class="mv" id="cvCost">\u2014</div></div></div>' +
+        '<div class="callout" id="cvDesc" style="font-size:12.5px;margin-top:2px"></div>' +
+      "</div>" +
+      '<div style="flex:1;min-width:0" id="cvChart"><div style="width:100%;height:100%;background:#fff;border:1px solid var(--line);border-radius:12px"></div></div>');
+
+    var host = document.getElementById("cvChart").firstChild;
+    var d = dims(document.getElementById("cvChart"), 780, 480);
+    var cvs = mk(host, d.w, d.h);
+
+    var sHtml = "";
+    for (var k in STRAT) sHtml += '<button class="chipbtn cvChip" data-k="' + k + '">' + STRAT[k].name + "</button>";
+    document.getElementById("cvStrat").innerHTML = sHtml;
+    function selChip() {
+      Array.prototype.forEach.call(document.querySelectorAll(".cvChip"), function (c) { c.classList.toggle("on", c.getAttribute("data-k") === cur); });
+      var s = STRAT[cur];
+      document.getElementById("cvRisk").textContent = s.risk; document.getElementById("cvRisk").style.color = s.rc;
+      document.getElementById("cvCost").textContent = s.cost;
+      document.getElementById("cvDesc").innerHTML = "<b>" + s.name + ".</b> " + s.desc;
+    }
+    Array.prototype.forEach.call(document.querySelectorAll(".cvChip"), function (c) {
+      c.addEventListener("click", function () { cur = c.getAttribute("data-k"); tpos = 0; selChip(); draw(); });
+    });
+
+    function draw() {
+      var ctx = cvs.ctx, w = cvs.w, h = cvs.h; ctx.clearRect(0, 0, w, h);
+      var s = STRAT[cur];
+      var padL = 60, padR = 20, padT = 26, padB = 40, gw = w - padL - padR, gh = h - padT - padB;
+      // axes
+      ctx.strokeStyle = "#CFE0EC"; ctx.lineWidth = 1; ctx.beginPath();
+      ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + gh); ctx.lineTo(padL + gw, padT + gh); ctx.stroke();
+      ctx.fillStyle = "#6E8899"; ctx.font = "10px ui-monospace,monospace"; ctx.textAlign = "right";
+      ctx.fillText("100%", padL - 6, padT + 4); ctx.fillText("0%", padL - 6, padT + gh + 4);
+      ctx.textAlign = "center"; ctx.fillText("project timeline \u2192", padL + gw / 2, padT + gh + 26);
+      // curves
+      function curve(fn, color, fillA) {
+        ctx.beginPath();
+        for (var i = 0; i <= 100; i++) { var t = i / 100, y = padT + gh * (1 - clamp(fn(t), 0, 1)); var x = padL + gw * t; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+        ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.stroke();
+        if (fillA) { ctx.lineTo(padL + gw, padT + gh); ctx.lineTo(padL, padT + gh); ctx.closePath(); ctx.globalAlpha = 0.10; ctx.fillStyle = color; ctx.fill(); ctx.globalAlpha = 1; }
+      }
+      curve(s.old, "#6E8899", false);
+      curve(s.neu, s.rc, true);
+      // time cursor
+      var cx = padL + gw * tpos;
+      ctx.strokeStyle = "#0F2A3A"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + gh); ctx.stroke(); ctx.setLineDash([]);
+      var ov = clamp(s.old(tpos), 0, 1), nv = clamp(s.neu(tpos), 0, 1);
+      // dots
+      ctx.fillStyle = "#6E8899"; ctx.beginPath(); ctx.arc(cx, padT + gh * (1 - ov), 5, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = s.rc; ctx.beginPath(); ctx.arc(cx, padT + gh * (1 - nv), 5, 0, 2 * Math.PI); ctx.fill();
+      // legend
+      ctx.textAlign = "left"; ctx.font = "600 12px \"Segoe UI\",sans-serif";
+      ctx.fillStyle = "#6E8899"; ctx.fillText("\u25CF Old system  " + Math.round(ov * 100) + "%", padL + 6, padT + 12);
+      ctx.fillStyle = s.rc; ctx.fillText("\u25CF New system  " + Math.round(nv * 100) + "%", padL + 160, padT + 12);
+      // overlap warning band for direct cutover risk moment
+      if (cur === "direct" && Math.abs(tpos - 0.5) < 0.02) {
+        ctx.fillStyle = "rgba(191,93,80,.12)"; ctx.fillRect(cx - 14, padT, 28, gh);
+      }
+    }
+    function loop() {
+      if (window.__activeSlide !== "conversion") { playing = false; return; }
+      tpos += 0.006;
+      if (tpos >= 1) { tpos = 1; playing = false; document.getElementById("cvPlay").innerHTML = "\u25B6 Play again"; draw(); return; }
+      draw(); raf = requestAnimationFrame(loop);
+    }
+    document.getElementById("cvPlay").addEventListener("click", function () {
+      if (playing) return;
+      if (tpos >= 1) tpos = 0;
+      playing = true; document.getElementById("cvPlay").innerHTML = "\u25B6 Playing\u2026"; loop();
+    });
+    document.getElementById("cvReset").addEventListener("click", function () { tpos = 0; playing = false; if (raf) cancelAnimationFrame(raf); document.getElementById("cvPlay").innerHTML = "\u25B6 Play"; draw(); });
+    selChip();
+    window.registerRedraw("conversion", function () { draw(); });
+    draw();
+  });
+
+  /* ============================================================= */
+  /* TOOL 7 · BUILD METHODS EXPLORER (methods)                      */
+  /* ============================================================= */
+  window.registerTool("methods", function () {
+    var root = document.getElementById("methodsTool");
+    var Q = [
+      { id: "size", t: "How big is the project?", opts: [["small", "Small / focused"], ["large", "Large & complex"]] },
+      { id: "clarity", t: "How clear are the requirements?", opts: [["clear", "Well understood"], ["fuzzy", "Evolving / unclear"]] },
+      { id: "speed", t: "How urgent is delivery?", opts: [["flex", "Flexible timeline"], ["fast", "Needed fast"]] },
+      { id: "skills", t: "In-house build capacity?", opts: [["yes", "Strong dev team"], ["no", "Limited resources"]] }
+    ];
+    var ans = { size: "large", clarity: "clear", speed: "flex", skills: "yes" };
+    var qHtml = "";
+    for (var i = 0; i < Q.length; i++) {
+      qHtml += '<div style="margin-bottom:14px"><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:7px">' + Q[i].t + "</div><div style=\"display:flex;gap:8px\">";
+      for (var o = 0; o < Q[i].opts.length; o++)
+        qHtml += '<button class="chipbtn meChip" data-q="' + Q[i].id + '" data-v="' + Q[i].opts[o][0] + '" style="flex:1">' + Q[i].opts[o][1] + "</button>";
+      qHtml += "</div></div>";
+    }
+    var body = shell(root, "Build Method Explorer",
+      "Answer four quick questions about your project. The recommended systems-building approach updates as you choose.",
+      '<div style="width:330px;flex:none;overflow:auto">' + qHtml + "</div>" +
+      '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">' +
+        '<div class="readout" style="padding:18px"><div class="rlab">Recommended approach</div><div class="rval" id="meRec" style="font-size:23px">\u2014</div></div>' +
+        '<div class="callout" id="meWhy" style="font-size:13.5px;flex:1">\u2014</div>' +
+        '<div id="meAlt" style="font-family:var(--mono);font-size:11.5px;color:var(--ink-3)"></div>' +
+      "</div>");
+
+    function recommend() {
+      var a = ans, rec, why, alt;
+      if (a.skills === "no" && a.size === "small") { rec = "Packaged software / SaaS"; why = "Limited build capacity on a focused need \u2014 buy or subscribe rather than build. Use an RFP to compare vendors."; alt = "Alternative: outsource if no suitable package exists."; }
+      else if (a.skills === "no") { rec = "Outsourcing"; why = "A large system with limited in-house resources points to a capable external vendor (domestic or offshore) \u2014 mind the hidden costs."; alt = "Alternative: packaged enterprise software with heavy configuration."; }
+      else if (a.clarity === "fuzzy") { rec = "Prototyping / Agile"; why = "When requirements are still evolving, build a quick prototype and refine it with users through fast iterations."; alt = "Alternative: RAD with JAD sessions to pin down requirements."; }
+      else if (a.speed === "fast" && a.size === "small") { rec = "RAD / Agile"; why = "A small, well-understood system needed quickly suits rapid application development \u2014 visual tools, reusable components, tight user teamwork."; alt = "Alternative: a packaged solution for an even faster launch."; }
+      else if (a.size === "large" && a.clarity === "clear") { rec = "Structured SDLC"; why = "A large system with clear, stable requirements justifies the formal, sequential life cycle \u2014 strong documentation and control for a mission-critical build."; alt = "Alternative: SDLC with prototyped high-risk components."; }
+      else { rec = "SDLC with prototyping"; why = "A balanced project \u2014 use the disciplined life cycle, but prototype the uncertain parts to reduce risk."; alt = "Alternative: Agile if the team is experienced and users are engaged."; }
+      document.getElementById("meRec").textContent = rec;
+      document.getElementById("meWhy").innerHTML = "<b>Why:</b> " + why;
+      document.getElementById("meAlt").textContent = alt;
+    }
+    Array.prototype.forEach.call(document.querySelectorAll(".meChip"), function (c) {
+      c.addEventListener("click", function () { ans[c.getAttribute("data-q")] = c.getAttribute("data-v"); syncChips(); recommend(); });
+    });
+    function syncChips() {
+      Array.prototype.forEach.call(document.querySelectorAll(".meChip"), function (c) {
+        c.classList.toggle("on", ans[c.getAttribute("data-q")] === c.getAttribute("data-v"));
+      });
+    }
+    syncChips();
+    window.registerRedraw("methods", recommend); recommend();
+  });
+
+  /* ============================================================= */
+  /* TOOL 8 · OFFSHORE OUTSOURCING COST CALCULATOR (outsourcing)    */
+  /* ============================================================= */
+  window.registerTool("outsourcing", function () {
+    var root = document.getElementById("outsourcingTool");
+    var HID = [
+      { id: "vendor", t: "Vendor selection", lo: 0.2, hi: 2, v: 1 },
+      { id: "transit", t: "Transition & knowledge transfer", lo: 2, hi: 3, v: 3 },
+      { id: "layoff", t: "Layoffs & retention", lo: 3, hi: 5, v: 4 },
+      { id: "prod", t: "Lost productivity / cultural issues", lo: 3, hi: 27, v: 12 },
+      { id: "improve", t: "Improving dev processes", lo: 1, hi: 10, v: 5 },
+      { id: "manage", t: "Managing the contract", lo: 6, hi: 10, v: 8 }
+    ];
+    var ctrls = "";
+    for (var i = 0; i < HID.length; i++)
+      ctrls += slider("os_" + HID[i].id, HID[i].t, HID[i].lo, HID[i].hi, HID[i].v, 0.5, "%");
+    var body = shell(root, "Offshore Outsourcing Cost Calculator",
+      "Set the contract value and the hidden-cost sliders. See how a cheap contract can swell by 15\u201357% \u2014 exactly Figure 12.8.",
+      '<div style="width:320px;flex:none;overflow:auto">' +
+        slider("osBase", "Contract value", 1, 20, 10, 0.5, "M") + '<div style="height:8px"></div>' +
+        '<div style="font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase;margin-bottom:8px">Hidden costs (% of contract)</div>' +
+        ctrls +
+      "</div>" +
+      '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">' +
+        '<div class="metricrow">' +
+          '<div class="metric"><div class="ml">Stated contract</div><div class="mv" id="osStated">\u2014</div></div>' +
+          '<div class="metric warn"><div class="ml">Hidden cost markup</div><div class="mv" id="osMark">\u2014</div></div>' +
+          '<div class="metric risk"><div class="ml">True total cost</div><div class="mv" id="osTotal">\u2014</div></div>' +
+        "</div>" +
+        '<div id="osChart" style="flex:1;min-height:0;background:#fff;border:1px solid var(--line);border-radius:12px"></div>' +
+        '<div class="callout" id="osMsg" style="font-size:13px">\u2014</div>' +
+      "</div>");
+
+    var host = document.getElementById("osChart");
+    var d = dims(host, 720, 240);
+    var cvs = mk(host, d.w, d.h);
+    var fmtM = function (v) { return "$" + v + "M"; };
+    var fmtP = function (v) { return v + "%"; };
+
+    function calc() {
+      var base = parseFloat(document.getElementById("osBase").value) * 1e6;
+      var pcts = [], parts = [];
+      for (var i = 0; i < HID.length; i++) { var p = parseFloat(document.getElementById("os_" + HID[i].id).value); pcts.push(p); parts.push({ t: HID[i].t, p: p }); }
+      var r = F.offshore(base, pcts);
+      document.getElementById("osStated").textContent = "$" + num(base / 1e6, 1) + "M";
+      document.getElementById("osMark").textContent = "+" + pct(r.markup, 1);
+      document.getElementById("osTotal").textContent = "$" + num(r.total / 1e6, 2) + "M";
+      var msg = document.getElementById("osMsg");
+      if (r.markup <= 20) { msg.className = "callout good"; msg.innerHTML = "<b>Best-case territory.</b> Around a 15% premium \u2014 the outsourcing still saves money if offshore wages are far lower."; }
+      else if (r.markup <= 40) { msg.className = "callout warn"; msg.innerHTML = "<b>Watch closely.</b> Hidden costs are eroding the savings. Tight contract management is essential."; }
+      else { msg.className = "callout warn"; msg.style.borderColor = "var(--risk)"; msg.innerHTML = "<b>Worst-case territory (up to +57%).</b> Hidden costs may wipe out the offshore wage advantage entirely."; }
+      drawChart(base, parts, r.total);
+    }
+    function drawChart(base, parts, total) {
+      var ctx = cvs.ctx, w = cvs.w, h = cvs.h; ctx.clearRect(0, 0, w, h);
+      var padL = 16, padR = 16, padT = 30, padB = 22, gw = w - padL - padR;
+      var barY = padT, barH = h - padT - padB;
+      var seg = [{ t: "Contract", v: base, c: "#123F5F" }];
+      var palette = ["#2C7FB8", "#4C9CCB", "#7FB8DC", "#A6C4DA", "#CC9741", "#BF5D50"];
+      for (var i = 0; i < parts.length; i++) seg.push({ t: parts[i].t, v: base * parts[i].p / 100, c: palette[i % palette.length] });
+      var x = padL;
+      var scale = gw / total;
+      ctx.fillStyle = "#0F2A3A"; ctx.font = "600 11px \"Segoe UI\",sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("Where the money goes  (full bar = true total cost)", padL, padT - 12);
+      for (i = 0; i < seg.length; i++) {
+        var bw = seg[i].v * scale;
+        ctx.fillStyle = seg[i].c; ctx.fillRect(x, barY, Math.max(0, bw - 1), barH);
+        if (bw > 46) {
+          ctx.fillStyle = "#fff"; ctx.font = "700 10px ui-monospace,monospace"; ctx.textAlign = "center";
+          ctx.fillText("$" + num(seg[i].v / 1e6, 1) + "M", x + bw / 2, barY + barH / 2 - 3);
+          ctx.font = "9px \"Segoe UI\",sans-serif";
+          var lbl = seg[i].t.length > 16 ? seg[i].t.slice(0, 15) + "\u2026" : seg[i].t;
+          ctx.fillText(lbl, x + bw / 2, barY + barH / 2 + 11);
+        }
+        x += bw;
+      }
+    }
+    bindSlider("osBase", fmtM, calc);
+    for (var i = 0; i < HID.length; i++) bindSlider("os_" + HID[i].id, fmtP, calc);
+    window.registerRedraw("outsourcing", calc); calc();
+  });
+
+  /* ============================================================= */
+  /* TOOL 9 · GANTT CHART BUILDER (gantt)                           */
+  /* ============================================================= */
+  window.registerTool("gantt", function () {
+    var root = document.getElementById("ganttTool");
+    var tasks = [
+      { n: "Requirements", s: 0, d: 3, who: "Analysts" },
+      { n: "Design", s: 3, d: 3, who: "Designers" },
+      { n: "Programming", s: 6, d: 5, who: "Developers" },
+      { n: "Testing", s: 10, d: 3, who: "QA" },
+      { n: "Training", s: 12, d: 2, who: "Trainers" },
+      { n: "Conversion", s: 13, d: 2, who: "Ops" }
+    ];
+    var sel = 0;
+    var body = shell(root, "Gantt Chart Builder",
+      "Pick a task, then slide its start week and duration. The Gantt bars redraw instantly \u2014 the way a manager plans a schedule.",
+      '<div style="width:280px;flex:none;display:flex;flex-direction:column;gap:10px">' +
+        '<select id="gtSel"></select>' +
+        slider("gtStart", "Start week", 0, 20, 0, 1, "") +
+        slider("gtDur", "Duration (weeks)", 1, 10, 3, 1, "") +
+        '<div class="metricrow"><div class="metric" style="min-width:0"><div class="ml">Project length</div><div class="mv" id="gtLen">\u2014</div></div>' +
+        '<div class="metric" style="min-width:0"><div class="ml">Tasks</div><div class="mv" id="gtCnt">\u2014</div></div></div>' +
+        '<div style="display:flex;gap:8px"><button class="btn sm" id="gtAdd">+ Task</button><button class="btn ghost sm" id="gtDel">Remove</button></div>' +
+        '<div class="callout" style="font-size:12px">A Gantt chart shows <b>when</b> each task happens and how long it lasts \u2014 but not which task depends on which. For that, use the PERT tool next.</div>' +
+      "</div>" +
+      '<div style="flex:1;min-width:0" id="gtChart"><div style="width:100%;height:100%;background:#fff;border:1px solid var(--line);border-radius:12px"></div></div>');
+
+    var host = document.getElementById("gtChart").firstChild;
+    var d = dims(document.getElementById("gtChart"), 780, 500);
+    var cvs = mk(host, d.w, d.h);
+    var COL = ["#1D5C89", "#2C7FB8", "#3C8C77", "#CC9741", "#7E6BB0", "#BF5D50", "#4C9CCB", "#5AA98F"];
+
+    function fillSel() {
+      var h = "";
+      for (var i = 0; i < tasks.length; i++) h += '<option value="' + i + '">' + esc(tasks[i].n) + "</option>";
+      var s = document.getElementById("gtSel"); s.innerHTML = h; s.value = String(sel);
+    }
+    function loadSel() {
+      var t = tasks[sel];
+      var ss = document.getElementById("gtStart"), sd = document.getElementById("gtDur");
+      ss.value = t.s; sd.value = t.d;
+      ss.style.setProperty("--fill", (t.s / 20 * 100) + "%"); sd.style.setProperty("--fill", ((t.d - 1) / 9 * 100) + "%");
+      document.getElementById("gtStartV").textContent = t.s; document.getElementById("gtDurV").textContent = t.d;
+    }
+    function draw() {
+      var ctx = cvs.ctx, w = cvs.w, h = cvs.h; ctx.clearRect(0, 0, w, h);
+      var maxW = 1; for (var i = 0; i < tasks.length; i++) maxW = Math.max(maxW, tasks[i].s + tasks[i].d);
+      maxW = Math.max(maxW, 8);
+      var padL = 110, padR = 16, padT = 26, padB = 24;
+      var gw = w - padL - padR, gh = h - padT - padB;
+      var rowH = gh / Math.max(tasks.length, 1), colW = gw / maxW;
+      // week grid
+      ctx.strokeStyle = "#E6EFF6"; ctx.lineWidth = 1; ctx.font = "10px ui-monospace,monospace"; ctx.fillStyle = "#6E8899"; ctx.textAlign = "center";
+      for (i = 0; i <= maxW; i++) {
+        var gx = padL + colW * i;
+        ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + gh); ctx.stroke();
+        if (i % 2 === 0 || maxW <= 12) ctx.fillText(String(i), gx, padT - 8);
+      }
+      ctx.textAlign = "left"; ctx.fillText("week \u2192", padL, 12);
+      // bars
+      for (i = 0; i < tasks.length; i++) {
+        var t = tasks[i], y = padT + rowH * i + rowH * 0.18, bh = rowH * 0.64;
+        var bx = padL + t.s * colW, bw = t.d * colW;
+        // label
+        ctx.fillStyle = i === sel ? "#0F2A3A" : "#33566B"; ctx.font = (i === sel ? "700 " : "600 ") + "11.5px \"Segoe UI\",sans-serif"; ctx.textAlign = "right";
+        ctx.fillText(t.n.length > 15 ? t.n.slice(0, 14) + "\u2026" : t.n, padL - 10, y + bh / 2 + 4);
+        // bar
+        ctx.fillStyle = COL[i % COL.length]; ctx.globalAlpha = i === sel ? 1 : 0.82;
+        roundRect(ctx, bx, y, Math.max(3, bw), bh, 4); ctx.fill(); ctx.globalAlpha = 1;
+        if (i === sel) { ctx.strokeStyle = "#0F2A3A"; ctx.lineWidth = 2; roundRect(ctx, bx, y, Math.max(3, bw), bh, 4); ctx.stroke(); }
+        // resource text
+        if (bw > 54) { ctx.fillStyle = "#fff"; ctx.font = "10px ui-monospace,monospace"; ctx.textAlign = "left"; ctx.fillText(t.who, bx + 7, y + bh / 2 + 3.5); }
+      }
+      document.getElementById("gtLen").textContent = maxW + " wks";
+      document.getElementById("gtCnt").textContent = tasks.length;
+    }
+    function roundRect(ctx, x, y, w, h, r) { r = Math.min(r, h / 2, w / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+    document.getElementById("gtSel").addEventListener("change", function () { sel = +this.value; loadSel(); draw(); });
+    bindSlider("gtStart", null, function (v) { tasks[sel].s = v; draw(); });
+    bindSlider("gtDur", null, function (v) { tasks[sel].d = v; draw(); });
+    document.getElementById("gtAdd").addEventListener("click", function () {
+      tasks.push({ n: "New task " + (tasks.length + 1), s: 0, d: 2, who: "Team" }); sel = tasks.length - 1; fillSel(); loadSel(); draw();
+    });
+    document.getElementById("gtDel").addEventListener("click", function () {
+      if (tasks.length <= 1) return; tasks.splice(sel, 1); sel = Math.max(0, sel - 1); fillSel(); loadSel(); draw();
+    });
+    fillSel(); loadSel();
+    window.registerRedraw("gantt", draw); draw();
+  });
+
+  /* ============================================================= */
+  /* TOOL 10 · PERT / CRITICAL PATH (pert)                          */
+  /* ============================================================= */
+  window.registerTool("pert", function () {
+    var root = document.getElementById("pertTool");
+    // fixed website-build network (Figure 12.10 style)
+    var base = [
+      { id: "A", name: "Overall design", dur: 4, deps: [], x: 0.06, y: 0.5 },
+      { id: "B", name: "Register & host", dur: 2, deps: ["A"], x: 0.36, y: 0.18 },
+      { id: "C", name: "Write HTML", dur: 5, deps: ["A"], x: 0.36, y: 0.5 },
+      { id: "D", name: "Create artwork", dur: 3, deps: ["A"], x: 0.36, y: 0.82 },
+      { id: "E", name: "Assemble site", dur: 3, deps: ["B", "C", "D"], x: 0.66, y: 0.5 },
+      { id: "F", name: "Test & launch", dur: 2, deps: ["E"], x: 0.92, y: 0.5 }
+    ];
+    var body = shell(root, "PERT Chart & Critical Path",
+      "Slide the duration of B, C or D and watch the critical path (the red chain that sets the deadline) shift automatically.",
+      '<div style="width:280px;flex:none;display:flex;flex-direction:column;gap:8px">' +
+        slider("ptB", "B \u00b7 Register & host", 1, 10, 2, 1, "w") +
+        slider("ptC", "C \u00b7 Write HTML", 1, 10, 5, 1, "w") +
+        slider("ptD", "D \u00b7 Create artwork", 1, 10, 3, 1, "w") +
+        '<div class="readout" style="margin-top:4px"><div class="rlab">Project duration (critical path)</div><div class="rval" id="ptProj">\u2014</div></div>' +
+        '<div class="callout" id="ptPath" style="font-size:12.5px"></div>' +
+      "</div>" +
+      '<div style="flex:1;min-width:0" id="ptChart"><div style="width:100%;height:100%;background:#fff;border:1px solid var(--line);border-radius:12px"></div></div>');
+
+    var host = document.getElementById("ptChart").firstChild;
+    var d = dims(document.getElementById("ptChart"), 800, 500);
+    var cvs = mk(host, d.w, d.h);
+
+    function build() {
+      var durs = { B: parseFloat(document.getElementById("ptB").value), C: parseFloat(document.getElementById("ptC").value), D: parseFloat(document.getElementById("ptD").value) };
+      var tasks = base.map(function (n) { return { id: n.id, name: n.name, dur: (durs[n.id] !== undefined ? durs[n.id] : n.dur), deps: n.deps }; });
+      return F.cpm(tasks);
+    }
+    function draw() {
+      var res = build(), map = res.map;
+      var ctx = cvs.ctx, w = cvs.w, h = cvs.h; ctx.clearRect(0, 0, w, h);
+      var padX = 60, padY = 46, gw = w - padX * 2, gh = h - padY * 2;
+      function pos(n) { return { x: padX + base.filter(function (b) { return b.id === n; })[0].x * gw, y: padY + base.filter(function (b) { return b.id === n; })[0].y * gh }; }
+      // edges
+      for (var i = 0; i < base.length; i++) {
+        var to = base[i]; var pt = pos(to.id);
+        for (var jdx = 0; jdx < to.deps.length; jdx++) {
+          var pf = pos(to.deps[jdx]);
+          var critEdge = map[to.deps[jdx]].crit && map[to.id].crit;
+          ctx.strokeStyle = critEdge ? "#BF5D50" : "#AEC9DC"; ctx.lineWidth = critEdge ? 3.5 : 2;
+          ctx.beginPath(); ctx.moveTo(pf.x + 26, pf.y); ctx.lineTo(pt.x - 26, pt.y); ctx.stroke();
+          // arrowhead
+          var ang = Math.atan2(pt.y - pf.y, (pt.x - 26) - (pf.x + 26));
+          ctx.fillStyle = critEdge ? "#BF5D50" : "#8FB4CF";
+          ctx.beginPath(); ctx.moveTo(pt.x - 26, pt.y); ctx.lineTo(pt.x - 26 - 9 * Math.cos(ang - 0.4), pt.y - 9 * Math.sin(ang - 0.4));
+          ctx.lineTo(pt.x - 26 - 9 * Math.cos(ang + 0.4), pt.y - 9 * Math.sin(ang + 0.4)); ctx.closePath(); ctx.fill();
+        }
+      }
+      // nodes
+      for (i = 0; i < base.length; i++) {
+        var n = map[base[i].id], p = pos(base[i].id), crit = n.crit;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 26, 0, 2 * Math.PI);
+        ctx.fillStyle = crit ? "#FBEAE7" : "#EAF3FA"; ctx.fill();
+        ctx.lineWidth = crit ? 3 : 2; ctx.strokeStyle = crit ? "#BF5D50" : "#2C7FB8"; ctx.stroke();
+        ctx.fillStyle = crit ? "#BF5D50" : "#1D5C89"; ctx.font = "700 16px ui-monospace,monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(base[i].id, p.x, p.y);
+        ctx.fillStyle = "#0F2A3A"; ctx.font = "600 11px \"Segoe UI\",sans-serif"; ctx.textBaseline = "alphabetic";
+        ctx.fillText(base[i].name, p.x, p.y + 42);
+        ctx.fillStyle = "#6E8899"; ctx.font = "10px ui-monospace,monospace";
+        ctx.fillText(n.dur + "w \u00b7 ES" + n.ES + " EF" + n.EF, p.x, p.y + 56);
+      }
+      ctx.textBaseline = "alphabetic";
+      // legend
+      ctx.fillStyle = "#BF5D50"; ctx.font = "600 11px \"Segoe UI\",sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("\u25CF critical path", padX, h - 12);
+      ctx.fillStyle = "#2C7FB8"; ctx.fillText("\u25CF has slack", padX + 110, h - 12);
+
+      document.getElementById("ptProj").textContent = res.proj + " weeks";
+      var path = res.order.filter(function (id) { return map[id].crit; });
+      document.getElementById("ptPath").innerHTML = "<b>Critical path:</b> " + path.join(" \u2192 ") + ". Any delay to these tasks delays the whole project. Others have slack.";
+    }
+    bindSlider("ptB", function (v) { return v + "w"; }, draw);
+    bindSlider("ptC", function (v) { return v + "w"; }, draw);
+    bindSlider("ptD", function (v) { return v + "w"; }, draw);
+    window.registerRedraw("pert", draw); draw();
+  });
+
+  /* ============================================================= */
+  /* TOOL 11 · CHAPTER 12 KNOWLEDGE CHECK (quiz)                    */
+  /* ============================================================= */
+  window.registerTool("quiz", function () {
+    var root = document.getElementById("quizTool");
+    var QS = [
+      { q: "A business case argues for a system primarily on the basis of its\u2026", o: ["lines of code", "costs, benefits and value", "programming language", "server brand"], a: 1,
+        e: "A business case justifies an investment by its costs, benefits, and business value." },
+      { q: "Which capital-budgeting measure discounts future cash flows to today's dollars?", o: ["Payback period", "Net present value (NPV)", "Headcount", "Lines of code"], a: 1,
+        e: "NPV discounts each year's cash flow back to present value using a required rate of return." },
+      { q: "The safest but most expensive conversion strategy is\u2026", o: ["Direct cutover", "Parallel", "Pilot", "Guesswork"], a: 1,
+        e: "Parallel runs old and new systems together until the new one is proven \u2014 safest, but you pay for both." },
+      { q: "Which formal tool best shows task dependencies and the critical path?", o: ["Gantt chart", "PERT chart", "Pie chart", "Org chart"], a: 1,
+        e: "A PERT chart is a network diagram showing which tasks must precede others \u2014 revealing the critical path." },
+      { q: "'Improved customer goodwill' is an example of a(n)\u2026", o: ["Tangible benefit", "Intangible benefit", "Hidden cost", "Discount rate"], a: 1,
+        e: "Intangible benefits (goodwill, image, better decisions) are real but hard to quantify in dollars." },
+      { q: "The classic, sequential systems-building method for large projects is\u2026", o: ["Prototyping", "The SDLC", "End-user development", "A spreadsheet"], a: 1,
+        e: "The systems development life cycle is the formal, phased method suited to large, complex systems." },
+      { q: "Offshore outsourcing hidden costs can raise a contract's true cost by roughly\u2026", o: ["0%", "15% to 57%", "exactly 100%", "they lower it"], a: 1,
+        e: "Figure 12.8 shows hidden costs adding about 15% (best case) to 57% (worst case)." },
+      { q: "Which is NOT one of the five project-management variables?", o: ["Scope", "Time", "Weather", "Risk"], a: 2,
+        e: "The five variables are scope, time, cost, quality and risk \u2014 not weather." }
+    ];
+    var chosen = {};
+    var qHtml = "";
+    for (var i = 0; i < QS.length; i++) {
+      qHtml += '<div class="qzItem" data-i="' + i + '" style="border:1px solid var(--line);border-radius:11px;padding:13px 15px;margin-bottom:11px;background:#fff">' +
+        '<div style="font-weight:600;color:var(--ink);font-size:13.5px;margin-bottom:9px"><span style="font-family:var(--mono);color:var(--accent);margin-right:7px">' + (i + 1) + ".</span>" + esc(QS[i].q) + "</div>" +
+        '<div style="display:flex;flex-wrap:wrap;gap:7px">';
+      for (var o = 0; o < QS[i].o.length; o++)
+        qHtml += '<button class="qzOpt" data-i="' + i + '" data-o="' + o + '" style="border:1.5px solid var(--line-2);background:#fff;color:var(--ink-2);border-radius:8px;padding:8px 13px;font-size:12.5px;cursor:pointer;text-align:left;transition:.12s">' + esc(QS[i].o[o]) + "</button>";
+      qHtml += '</div><div class="qzFb" style="font-size:12px;margin-top:8px;display:none;font-family:var(--mono);line-height:1.45"></div></div>';
+    }
+    var body = shell(root, "Chapter 12 Knowledge Check",
+      "Pick an answer for each question, then press Grade. You'll see your score and an explanation for every item.",
+      '<div style="flex:1;min-width:0;overflow:auto;padding-right:4px">' + qHtml + "</div>" +
+      '<div style="width:210px;flex:none;display:flex;flex-direction:column;gap:12px">' +
+        '<div class="readout" style="text-align:center"><div class="rlab">Your score</div><div class="rval" id="qzScore" style="font-size:34px">0/' + QS.length + '</div></div>' +
+        '<div id="qzBar" style="height:12px;background:var(--beau-pale);border-radius:8px;overflow:hidden;border:1px solid var(--line)"><div id="qzFill" style="height:100%;width:0;background:linear-gradient(90deg,var(--accent-2),var(--good));transition:.4s"></div></div>' +
+        '<button class="btn" id="qzGrade">Grade quiz</button>' +
+        '<button class="btn ghost" id="qzReset">Try again</button>' +
+        '<div class="callout" id="qzMsg" style="font-size:12.5px">Answer all ' + QS.length + ' questions, then grade.</div>' +
+      "</div>");
+
+    var wrap = root;
+    Array.prototype.forEach.call(wrap.querySelectorAll(".qzOpt"), function (b) {
+      b.addEventListener("click", function () {
+        var i = +b.getAttribute("data-i"), o = +b.getAttribute("data-o");
+        chosen[i] = o;
+        Array.prototype.forEach.call(wrap.querySelectorAll('.qzOpt[data-i="' + i + '"]'), function (x) {
+          var on = x === b; x.style.background = on ? "var(--accent)" : "#fff"; x.style.color = on ? "#fff" : "var(--ink-2)"; x.style.borderColor = on ? "var(--accent)" : "var(--line-2)";
+        });
+      });
+    });
+    document.getElementById("qzGrade").addEventListener("click", function () {
+      var right = 0;
+      for (var i = 0; i < QS.length; i++) {
+        var fb = wrap.querySelector('.qzItem[data-i="' + i + '"] .qzFb');
+        var pick = chosen[i];
+        var correct = pick === QS[i].a;
+        if (correct) right++;
+        // color options
+        Array.prototype.forEach.call(wrap.querySelectorAll('.qzOpt[data-i="' + i + '"]'), function (x) {
+          var o = +x.getAttribute("data-o");
+          if (o === QS[i].a) { x.style.background = "var(--good-bg)"; x.style.color = "var(--good)"; x.style.borderColor = "#8fceba"; }
+          else if (o === pick) { x.style.background = "var(--risk-bg)"; x.style.color = "var(--risk)"; x.style.borderColor = "#e6c3bc"; }
+        });
+        fb.style.display = "block";
+        fb.style.color = correct ? "var(--good)" : "var(--risk)";
+        fb.innerHTML = (correct ? "\u2713 Correct. " : (pick === undefined ? "\u2014 Skipped. " : "\u2717 Not quite. ")) + QS[i].e;
+      }
+      document.getElementById("qzScore").textContent = right + "/" + QS.length;
+      document.getElementById("qzFill").style.width = (right / QS.length * 100) + "%";
+      var m = document.getElementById("qzMsg");
+      var p = right / QS.length;
+      if (p === 1) { m.className = "callout good"; m.innerHTML = "<b>Perfect score!</b> You've got Chapter 12 down."; }
+      else if (p >= 0.6) { m.className = "callout"; m.innerHTML = "<b>Nice work.</b> Review the explanations for any you missed."; }
+      else { m.className = "callout warn"; m.innerHTML = "<b>Keep studying.</b> Revisit the tools and slides, then try again."; }
+    });
+    document.getElementById("qzReset").addEventListener("click", function () {
+      chosen = {};
+      Array.prototype.forEach.call(wrap.querySelectorAll(".qzOpt"), function (x) { x.style.background = "#fff"; x.style.color = "var(--ink-2)"; x.style.borderColor = "var(--line-2)"; });
+      Array.prototype.forEach.call(wrap.querySelectorAll(".qzFb"), function (f) { f.style.display = "none"; });
+      document.getElementById("qzScore").textContent = "0/" + QS.length; document.getElementById("qzFill").style.width = "0";
+      document.getElementById("qzMsg").className = "callout"; document.getElementById("qzMsg").innerHTML = "Answer all " + QS.length + " questions, then grade.";
+    });
+    window.registerRedraw("quiz", function () {});
+  });
+
+})();
+
+</script>
+</body>
+</html>
